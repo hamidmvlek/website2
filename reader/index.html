@@ -213,7 +213,7 @@ function clean(h,base){
 }
 
 /* ---------- reader: one layer, open or closed ---------- */
-const R=$("#reader");let openId=null,anim=null,blockTapUntil=0,skipPop=false;
+const R=$("#reader");let openId=null,anim=null,blockTapUntil=0;
 function slide(from,to,ms){anim?.cancel();anim=R.animate([{transform:`translateX(${from})`},{transform:`translateX(${to})`}],{duration:ms,easing:"cubic-bezier(.2,.8,.2,1)"});return anim.finished.catch(()=>{})}
 async function openArticle(id){
   const i=items.find(x=>x.id===id);if(!i||openId)return;
@@ -222,28 +222,27 @@ async function openArticle(id){
   const head=`${esc(i.c)}<span class=g></span>${esc(i.s)}, “${esc(i.t)}”<div class=mute>${esc(i.a)}${i.a&&i.d?", ":""}${date(i.d,1)}</div>`;
   const show=(h,extra)=>{if(openId===id)$("#art").innerHTML=head+h+extra};
   show("",'<p class="mute body">Loading…</p>');
-  R.hidden=false;R.scrollTop=0;history.pushState({r:1},"");
+  R.hidden=false;R.scrollTop=0;
   slide("100%","0",280);
   try{await need(PURIFY)}catch(e){}
   if(window.DOMPurify)show(`<div class=body>${clean(i.html,i.l)}</div>`,"<p class=mute id=more>Loading full text…</p>");
   try{const h=await article(i);await need(PURIFY);show(`<div class=body>${clean(h,i.l)}</div>`,`<p class=end><a href="${esc(http(i.l))}" target=_blank>Original on ${esc(i.s)}</a></p>`)}
   catch(e){const m=openId===id&&$("#more");if(m)m.outerHTML=`<p class=end>The full text couldn’t be loaded (it may be paywalled). <a href="${esc(http(i.l))}" target=_blank>Open on ${esc(i.s)}</a></p>`}
 }
-async function closeArticle(animated){
+async function closeArticle(){
   if(!openId)return;openId=null;blockTapUntil=Date.now()+260;
-  if(animated)await slide(new DOMMatrix(getComputedStyle(R).transform).m41+"px","100%",240);
+  await slide(new DOMMatrix(getComputedStyle(R).transform).m41+"px","100%",240);
   if(openId)return; // a new article opened meanwhile
   anim?.cancel();R.style.transform="";R.hidden=true;
 }
-function back(){if(!openId)return;closeArticle(true);if(history.state?.r){skipPop=true;history.back()}}
-addEventListener("popstate",()=>{if(skipPop)skipPop=false;else closeArticle(false)}); // browser already animated its own back
+/* no browser history is used, so Safari never plays its own back animation on top */
+const back=()=>closeArticle(true);
 
-/* swipe right to go back; in Safari the left edge stays Safari's own gesture */
+/* swipe right anywhere, edge included, to go back */
 {
-  const edge=navigator.standalone||matchMedia("(display-mode:standalone)").matches?0:24;
   let x0,y0,t0,dx,mode;
   const snap=()=>slide(dx+"px","0",200).then(()=>{if(!anim||anim.playState!=="running")R.style.transform=""});
-  R.addEventListener("touchstart",e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=e.timeStamp;dx=0;mode=e.touches.length>1||x0<edge?"off":""},{passive:true});
+  R.addEventListener("touchstart",e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=e.timeStamp;dx=0;mode=e.touches.length>1?"off":""},{passive:true});
   R.addEventListener("touchmove",e=>{
     if(mode==="off"||mode==="v")return;
     const t=e.touches[0],mx=t.clientX-x0,my=t.clientY-y0;
@@ -282,7 +281,6 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now(
 /* ---------- start ---------- */
 if(view==="sources")view="list";
 R.style.setProperty("--fs",store.get("fs",17)+"px");
-if(history.state?.r)history.replaceState(null,"");
 draw();refresh();
 if(location.protocol==="https:")navigator.serviceWorker?.register("sw.js").catch(()=>{});
 </script>

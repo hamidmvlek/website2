@@ -14,7 +14,8 @@
 <link rel="preconnect" href="https://api.rss2json.com" crossorigin>
 <link rel="preconnect" href="https://r.jina.ai" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap">
-<script>try{var t=localStorage.theme;document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}catch(e){}</script>
+<script>function paintTheme(t){var d=document.documentElement;d.dataset.theme=t;d.style.colorScheme=t;var m=document.querySelector("meta[name=theme-color]"),n=document.createElement("meta");n.name="theme-color";n.content=t==="dark"?"#121211":"#ffffff";m?m.replaceWith(n):document.head.append(n)}
+try{paintTheme(localStorage.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"))}catch(e){paintTheme("light")}</script>
 <style>
 :root{--fg:#000;--mute:#a3a3a3;--bg:#fff;--ph:#f1f1f1;--w:.3px}
 [data-theme=dark]{--fg:#e9e6df;--mute:#76736d;--bg:#121211;--ph:#1e1e1c;--w:.12px}
@@ -267,7 +268,7 @@ const back=()=>closeArticle(true);
 /* ---------- events ---------- */
 document.addEventListener("click",e=>{
   const t=e.target;
-  if(t.closest(".theme")){const m=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=m;try{localStorage.theme=m}catch(_){}location.reload();return}
+  if(t.closest(".theme")){const m=document.documentElement.dataset.theme==="dark"?"light":"dark";paintTheme(m);try{localStorage.theme=m}catch(_){}return}
   if(R.contains(t))return;
   if(Date.now()<blockTapUntil)return e.preventDefault();
   const go=t.closest("[data-go]")?.dataset.go;

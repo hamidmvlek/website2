@@ -1,6 +1,6 @@
 // Caches the app and its libraries so it opens instantly, even offline.
 // Feeds and articles always come from the network.
-const CACHE = "index-v19";
+const CACHE = "index-v20";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon.png"];
 const STATIC_HOSTS = ["cdnjs.cloudflare.com", "cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
 

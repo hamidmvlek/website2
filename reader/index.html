@@ -2,488 +2,289 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff" id="themeColor">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Index">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Index</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="icon" href="icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://api.rss2json.com" crossorigin>
 <link rel="preconnect" href="https://r.jina.ai" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<script>
-/* set theme before first paint, so there's no white flash in dark mode */
-(function(){var t;try{t=localStorage.getItem("rd_theme")}catch(e){}
-if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
-document.documentElement.dataset.theme=t;})();
-</script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/@mozilla/readability@0.5.0/Readability.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap">
+<script>try{var t=localStorage.theme;document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}catch(e){}</script>
 <style>
-:root{--text:#000;--mute:#a3a3a3;--paper:#fff;--rule:#000;--ph:#f1f1f1;--stroke:.3px;
-  --f:"Libre Caslon Text","Big Caslon","Baskerville",Georgia,serif}
-[data-theme=dark]{--text:#e9e6df;--mute:#77746e;--paper:#121211;--rule:#e9e6df;--ph:#1e1e1c;--stroke:.12px}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--paper);color:var(--text)}
-body{font:400 13.5px/1.3 var(--f);letter-spacing:-.005em;-webkit-text-stroke:var(--stroke) currentColor;
-  font-feature-settings:"lnum","kern";text-rendering:optimizeLegibility;-webkit-tap-highlight-color:transparent;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+:root{--fg:#000;--mute:#a3a3a3;--bg:#fff;--ph:#f1f1f1;--w:.3px}
+[data-theme=dark]{--fg:#e9e6df;--mute:#76736d;--bg:#121211;--ph:#1e1e1c;--w:.12px}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg);color:var(--fg);overflow-x:hidden}
+body{font:13.5px/1.3 "Libre Caslon Text",Baskerville,Georgia,serif;-webkit-text-stroke:var(--w) currentColor;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 a{color:inherit;text-decoration:none}
-button{font:inherit;background:none;border:0;color:inherit;cursor:pointer;padding:0;-webkit-text-stroke:inherit}
+button,select,input{font:inherit;color:inherit;background:none;border:0;padding:0;-webkit-text-stroke:inherit;cursor:pointer}
+select{-webkit-appearance:none;appearance:none}
 img{-webkit-text-stroke:0}
-.wrap{max-width:820px;margin:0 auto;padding:22px 18px 100px}
-
-/* menu bar */
-.top{position:sticky;top:0;z-index:5;background:var(--paper);display:flex;align-items:baseline;gap:18px;
-  padding:12px 0 8px;margin-bottom:20px;border-bottom:1px solid var(--rule)}
-.top .brand{font-style:italic}
-.top .sp{flex:1}
-.top select{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;-webkit-appearance:none;appearance:none;cursor:pointer;letter-spacing:inherit}
-.top select option{color:#000}
-.themeBtn::after{content:"Dark"}[data-theme=dark] .themeBtn::after{content:"Light"}
-.bar{position:absolute;left:0;bottom:-1px;height:1px;background:var(--mute);width:0;transition:width .25s}
-
-/* list */
-.line{display:block;cursor:pointer;text-indent:-4.1em;padding-left:4.1em}
-.line:active .t,.line:hover .t{text-decoration:underline;text-underline-offset:2px}
-.line .no{white-space:nowrap}
+#app{overflow-wrap:anywhere;max-width:820px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-right)) 90px max(14px,env(safe-area-inset-left))}
+nav{position:sticky;top:0;z-index:1;display:flex;gap:18px;align-items:baseline;background:var(--bg);padding:calc(12px + env(safe-area-inset-top)) 0 8px;margin-bottom:18px;border-bottom:1px solid var(--fg)}
+nav i{flex:1}
+#bar{position:absolute;left:0;bottom:-1px;height:1px;width:0;background:var(--mute);transition:width .3s}
+.theme:after{content:"Dark"}[data-theme=dark] .theme:after{content:"Light"}
+.row{display:block;padding-left:4.1em;text-indent:-4.1em;cursor:pointer}
 .read{color:var(--mute)}
-.gap{display:inline-block;width:.55em}
-.status{color:var(--mute);margin-top:22px}
-.status button{text-decoration:underline;text-underline-offset:2px}
-.loading{color:var(--mute);padding:12px 0}
-
-/* contents */
-.toc .row{display:grid;grid-template-columns:1fr 168px 1fr;align-items:center;cursor:pointer;min-height:84px}
-.toc .t{text-align:center;padding:0 14px}
-.toc .im{width:168px;height:150px;justify-self:center;background:var(--ph);overflow:hidden}
-.toc .im img,.grid .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.toc .im.none{height:84px;background:none}
-.toc .m{text-align:center;font-style:italic;padding:0 14px}
-
-/* grid */
+.g{display:inline-block;width:.55em}
+#status,.mute{color:var(--mute)}
+#status{margin-top:20px}
+u{cursor:pointer;text-underline-offset:2px}
+.toc{display:grid;grid-template-columns:1fr 150px 1fr;align-items:center;min-height:84px;text-align:center;cursor:pointer}
+.toc>div{padding:0 12px}.toc .m{font-style:italic}
+.pic{background:var(--ph);overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.toc .pic{height:140px;padding:0}
 .grid{display:grid;grid-template-columns:repeat(3,1fr)}
-.grid .cell{cursor:pointer;padding-bottom:28px}
-.grid .ph{aspect-ratio:1/1;background:var(--ph);display:flex;align-items:flex-end;padding:0;color:var(--mute);font-style:italic;overflow:hidden}
-.grid .ph span{padding:10px}
-.grid .cap{text-align:center;padding:10px 8px 0}
-.grid .cap span{display:block;color:var(--mute)}
-@media (max-width:600px){
-  body{font-size:12.5px;line-height:1.32}.wrap{padding:16px 12px 90px}
-  .toc .row{grid-template-columns:1fr 96px 1fr}.toc .im{width:96px;height:96px}.toc .t,.toc .m{padding:0 8px}
-  .grid{grid-template-columns:repeat(2,1fr)}
-}
-
-/* sources */
-.src-row{display:flex;gap:12px;align-items:baseline}
-.src-row .x{color:var(--mute);margin-left:auto;white-space:nowrap}
-.src-row .x a,.src-row .x button{margin-left:10px}
-form{margin-top:24px;display:flex;flex-wrap:wrap;gap:10px}
-form input{flex:1 1 160px;font:inherit;border:0;border-bottom:1px solid var(--mute);padding:4px 0;outline:none;background:none;border-radius:0;color:var(--text);-webkit-text-stroke:0}
-form button,.note button{text-decoration:underline;text-underline-offset:2px}
-.note{color:var(--mute);margin-top:16px}
-
-/* reader */
-#reader{position:fixed;inset:0;background:var(--paper);z-index:20;overflow-y:auto;display:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-#reader.open{display:block}
-#reader{transform:translate3d(0,0,0);will-change:transform}
-#reader.anim{transition:transform .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s}
-#reader.drag,#reader.anim{box-shadow:-10px 0 30px rgba(0,0,0,.18)}
-.wrap.dim{transition:opacity .32s}
-.rbar{position:sticky;top:0;z-index:2;background:var(--paper);display:flex;gap:20px;padding:calc(12px + env(safe-area-inset-top)) 20px 8px;border-bottom:1px solid var(--rule)}
-.rbar .sp{flex:1}
+.cell{cursor:pointer;padding-bottom:26px;text-align:center}
+.cell .pic{aspect-ratio:1;margin-bottom:10px}
+.src{display:flex;gap:12px}.src span:last-child{margin-left:auto;white-space:nowrap}
+form{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+input{flex:1 1 140px;border-bottom:1px solid var(--mute);padding:4px 0;border-radius:0;outline:0;-webkit-text-stroke:0;cursor:text}
+#reader{position:fixed;inset:0;z-index:2;background:var(--bg);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-shadow:-8px 0 24px rgba(0,0,0,.15)}
+#reader[hidden]{display:none}
+#reader nav{padding-left:20px;padding-right:20px;margin:0}
 article{max-width:620px;margin:0 auto;padding:22px 20px 120px}
-article h1{font:inherit;margin:0}
-article .by{color:var(--mute);margin-bottom:26px}
-.body{font-size:17px;line-height:1.62;letter-spacing:0}
-.body p{margin:0 0 1em}
-.body h1,.body h2,.body h3,.body h4{font:700 1em/1.3 var(--f);margin:1.6em 0 .4em}
-.body img,.body video,.body figure,.body picture{max-width:100%;height:auto;display:block;margin:1.4em 0}
-.body figure img{margin:0}
-.body figcaption{color:var(--mute);font-size:13px;margin-top:6px}
-.body blockquote{margin:1.2em 0;padding-left:1.4em;font-style:italic}
-.body a{text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
-.body iframe{max-width:100%;border:0}
-.body pre,.body code{white-space:pre-wrap;font-size:.85em}
-.body hr{border:0;border-top:1px solid var(--mute);margin:2em 0}
-.body ul,.body ol{padding-left:1.3em}
-[data-theme=dark] .body img{opacity:.9}
-.endnote{margin-top:40px;color:var(--mute)}
-.endnote a{text-decoration:underline;text-underline-offset:2px}
-.fs-s .body{font-size:15px}.fs-l .body{font-size:20px}
+.body{font-size:var(--fs,17px);line-height:1.62;margin-top:24px;overflow-wrap:anywhere}
+.body *{max-width:100%}
+.body table{display:block;overflow-x:auto}
+.body p,.body ul,.body ol,.body figure{margin:0 0 1em}
+.body h1,.body h2,.body h3,.body h4{font-size:1em;margin:1.6em 0 .4em}
+.body img,.body video,.body iframe{max-width:100%;height:auto;display:block;border:0}
+.body figcaption{color:var(--mute);font-size:13px}
+.body blockquote{padding-left:1.4em;font-style:italic;margin:1.2em 0}
+.body a,.end a{text-decoration:underline;text-underline-offset:2px}
+.body pre{white-space:pre-wrap}
+.end{margin-top:40px;color:var(--mute)}
+@media(max-width:600px){body{font-size:12.5px}.toc{grid-template-columns:1fr 96px 1fr}.toc .pic{height:96px}.grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
-
-<div class="wrap">
-  <div class="top" id="top"></div>
-  <div id="view"></div>
-  <div class="status" id="status"></div>
-</div>
-
-<div id="reader">
-  <div class="rbar">
-    <button id="back" aria-label="Back">←</button>
-    <span class="sp"></span>
-    <button id="fs">Aa</button>
-    <button class="themeBtn" aria-label="Toggle dark mode"></button>
-  </div>
+<div id="app"><nav id="top"></nav><main id="view"></main><p id="status"></p></div>
+<div id="reader" hidden>
+  <nav><button id="back">←</button><i></i><button id="size">Aa</button><button class="theme"></button></nav>
   <article id="art"></article>
 </div>
-
 <script>
-/* ================= sources ================= */
-const DEFAULT_FEEDS=[
- {n:"Aeon",c:"mind",s:"https://aeon.co",f:"https://aeon.co/feed.rss"},
- {n:"Psyche",c:"mind",s:"https://psyche.co",f:"https://psyche.co/feed"},
- {n:"The Marginalian",c:"mind",s:"https://www.themarginalian.org",f:"https://www.themarginalian.org/feed/"},
- {n:"Tricycle",c:"spirit",s:"https://tricycle.org",f:"https://tricycle.org/feed/"},
- {n:"The Daily Grail",c:"esoteric",s:"https://www.dailygrail.com",f:"https://www.dailygrail.com/feed/"},
- {n:"Neuroscience News",c:"neuro",s:"https://neurosciencenews.com",f:"https://neurosciencenews.com/feed/"},
- {n:"Quanta",c:"neuro",s:"https://www.quantamagazine.org",f:"https://www.quantamagazine.org/feed/"},
- {n:"Noema",c:"tech",s:"https://www.noemamag.com",f:"https://www.noemamag.com/feed/"},
- {n:"Kottke",c:"tech",s:"https://kottke.org",f:"https://feeds.kottke.org/main"},
- {n:"Colossal",c:"art",s:"https://www.thisiscolossal.com",f:"https://www.thisiscolossal.com/feed/"},
- {n:"Dezeen",c:"art",s:"https://www.dezeen.com",f:"https://www.dezeen.com/feed/"},
- {n:"Public Domain Review",c:"art",s:"https://publicdomainreview.org",f:"https://publicdomainreview.org/rss.xml"},
- {n:"Atlas Obscura",c:"power",s:"https://www.atlasobscura.com",f:"https://www.atlasobscura.com/feeds/latest"},
- {n:"JSTOR Daily",c:"power",s:"https://daily.jstor.org",f:"https://daily.jstor.org/feed/"},
- {n:"Longreads",c:"power",s:"https://longreads.com",f:"https://longreads.com/feed/"}
-];
-const RELAYS=[
- u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u),
- u=>"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u),
- u=>"https://corsproxy.io/?url="+encodeURIComponent(u)
-];
+const FEEDS=[
+ ["Aeon","mind","https://aeon.co/feed.rss"],
+ ["Psyche","mind","https://psyche.co/feed"],
+ ["The Marginalian","mind","https://www.themarginalian.org/feed/"],
+ ["Tricycle","spirit","https://tricycle.org/feed/"],
+ ["The Daily Grail","esoteric","https://www.dailygrail.com/feed/"],
+ ["Neuroscience News","neuro","https://neurosciencenews.com/feed/"],
+ ["Quanta","neuro","https://www.quantamagazine.org/feed/"],
+ ["Noema","tech","https://www.noemamag.com/feed/"],
+ ["Kottke","tech","https://feeds.kottke.org/main"],
+ ["Colossal","art","https://www.thisiscolossal.com/feed/"],
+ ["Dezeen","art","https://www.dezeen.com/feed/"],
+ ["Public Domain Review","art","https://publicdomainreview.org/rss.xml"],
+ ["Atlas Obscura","power","https://www.atlasobscura.com/feeds/latest"],
+ ["JSTOR Daily","power","https://daily.jstor.org/feed/"],
+ ["Longreads","power","https://longreads.com/feed/"]
+].map(([n,c,f])=>({n,c,f}));
 
-/* ================= state ================= */
-const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
-          set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-let feeds=ls.get("rd_feeds_v2",null)||DEFAULT_FEEDS.slice();
-let items=ls.get("rd_items_v2",[]);
-let readSet=new Set(ls.get("rd_read",[]));
-let feedErr={};
-let state={view:ls.get("rd_view","index"),cat:"all",openId:null,loading:false};
-if(!["index","contents","grid"].includes(state.view))state.view="index";
-let fsLevel=ls.get("rd_fs",1);
-
+/* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const safeUrl=u=>/^https?:\/\//i.test(u||"")?u:"";
-const libsReady=new Promise(r=>document.readyState==="loading"?addEventListener("DOMContentLoaded",r):r());
-
-/* ================= theme ================= */
-function applyTheme(){
-  const t=document.documentElement.dataset.theme;
-  $("#themeColor").content=t==="dark"?"#121211":"#ffffff";
+const store={get(k,d){try{return JSON.parse(localStorage[k])??d}catch(e){return d}},set(k,v){try{localStorage[k]=JSON.stringify(v)}catch(e){}}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const http=u=>/^https?:\/\//.test(u||"")?u:"";
+const plain=h=>{const d=document.createElement("div");d.innerHTML=h||"";return d.textContent.trim()};
+const date=(t,long)=>t?new Date(t).toLocaleDateString("en-US",long?{month:"long",day:"numeric",year:"numeric"}:{month:"short",day:"numeric"}):"";
+const no=k=>"No. "+String(k+1).padStart(3,"0");
+const libs={};
+const need=src=>libs[src]||(libs[src]=new Promise((ok,fail)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>{delete libs[src];fail()};document.head.append(s)}));
+const PURIFY="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js";
+const MARKED="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js";
+const READABILITY="https://cdn.jsdelivr.net/npm/@mozilla/readability@0.5.0/Readability.js";
+function get(url,ms){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  return fetch(url,{signal:c.signal}).then(r=>{if(!r.ok)throw r.status;return r}).finally(()=>clearTimeout(t));
 }
-function toggleTheme(){
-  const t=document.documentElement.dataset.theme==="dark"?"light":"dark";
-  document.documentElement.dataset.theme=t;try{localStorage.setItem("rd_theme",t)}catch(e){}applyTheme();
-}
-
-/* ================= network ================= */
-function timedFetch(url,ms,signal){
-  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms);
-  if(signal)signal.addEventListener("abort",()=>ctl.abort());
-  return fetch(url,{signal:ctl.signal}).then(r=>{if(!r.ok)throw new Error(r.status);return r}).finally(()=>clearTimeout(t));
-}
-/* start a fallback only if the main route hasn't answered within `ms` */
-function later(ms,state,fn){return new Promise((res,rej)=>setTimeout(()=>{if(state.done)return rej(0);fn().then(res,rej)},ms))}
-/* fetch raw text through all relays at once; first good answer wins */
-function relayText(url,ms=12000){
-  const ctl=new AbortController();
-  return Promise.any(RELAYS.map(p=>timedFetch(p(url),ms,ctl.signal).then(r=>r.text()).then(t=>{if(!t||t.length<200)throw 0;return t})))
-    .finally(()=>ctl.abort());
-}
-
-/* ================= feeds ================= */
-const pick=(el,...n)=>{for(const x of n){const e=el.getElementsByTagName(x)[0];if(e)return e}return null};
-const firstImg=h=>{const m=(h||"").match(/<img[^>]+src=["']([^"']+)["']/i);return m?m[1]:""};
-function parseXml(xml,feed){
-  const doc=new DOMParser().parseFromString(xml,"text/xml");
-  if(doc.querySelector("parsererror"))throw new Error("bad xml");
-  const nodes=[...doc.getElementsByTagName("item"),...doc.getElementsByTagName("entry")];
-  if(!nodes.length)throw new Error("empty");
-  return nodes.slice(0,20).map(el=>{
-    let link=pick(el,"link");link=link?(link.getAttribute("href")||link.textContent).trim():"";
-    const content=pick(el,"content:encoded","content")?.textContent||"";
-    const summary=pick(el,"description","summary")?.textContent||"";
-    let img=pick(el,"media:content","media:thumbnail")?.getAttribute("url")||"";
-    const enc=pick(el,"enclosure");if(!img&&enc&&/image/.test(enc.getAttribute("type")||""))img=enc.getAttribute("url");
-    const d=new Date((pick(el,"pubDate","published","updated","dc:date")?.textContent||"").trim());
-    return mk(feed,{title:pick(el,"title")?.textContent,link,content,summary,
-      author:(pick(el,"dc:creator","author")?.textContent||"").replace(/\s+/g," ").trim(),
-      img:img||firstImg(content+summary),date:d});
+const relay=(u,ms)=>get("https://api.allorigins.win/raw?url="+encodeURIComponent(u),ms).then(r=>r.text());
+/* try `main`; start `backup` if main fails or is still going after `wait` ms; first success wins */
+function withBackup(main,backup,wait){
+  return new Promise((ok,fail)=>{
+    let started=false,pending=1;
+    const lose=()=>--pending||fail();
+    const go=()=>{if(started)return;started=true;pending++;backup().then(ok,lose)};
+    const t=setTimeout(go,wait);
+    main().then(v=>{clearTimeout(t);ok(v)},()=>{clearTimeout(t);go();lose()});
   });
 }
-function parseR2J(j,feed){
-  if(j.status!=="ok"||!j.items||!j.items.length)throw new Error("r2j");
-  return j.items.map(it=>mk(feed,{title:it.title,link:it.link,content:it.content||"",summary:it.description||"",author:it.author||"",
-    img:it.thumbnail||(it.enclosure&&/image/.test(it.enclosure.type||"")?it.enclosure.link:"")||firstImg((it.content||"")+(it.description||"")),
-    date:new Date((it.pubDate||"").replace(" ","T")+"Z")}));
+
+/* ---------- state ---------- */
+let feeds=store.get("feeds3",FEEDS);
+let items=store.get("items3",[]);
+const seen=new Set(store.get("seen",[]));
+let view=store.get("view","list"),cat="all",failed=new Set(),loading=false;
+
+/* ---------- feeds ---------- */
+function fromJson(j,f){
+  return j.items.map(x=>({id:x.link,t:plain(x.title)||"Untitled",l:x.link,s:f.n,c:f.c,a:x.author||"",
+    d:Date.parse((x.pubDate||"").replace(" ","T")+"Z")||0,img:http(x.thumbnail||x.enclosure?.link),
+    html:x.content||x.description||""}));
 }
-function mk(feed,o){
-  const title=(o.title||"Untitled").replace(/\s+/g," ").trim();
-  return {id:o.link||title,title,link:o.link||"",src:feed.n,cat:feed.c,date:isNaN(o.date)?0:o.date.getTime(),
-          author:o.author||"",img:safeUrl(o.img),content:o.content||"",summary:o.summary||""};
+function fromXml(xml,f){
+  const doc=new DOMParser().parseFromString(xml,"text/xml"),q=(e,...n)=>n.map(k=>e.getElementsByTagName(k)[0]).find(Boolean);
+  return [...doc.querySelectorAll("item,entry")].slice(0,15).map(e=>{
+    const ln=q(e,"link"),l=ln?.getAttribute("href")||ln?.textContent.trim()||"";
+    return {id:l,t:plain(q(e,"title")?.textContent)||"Untitled",l,s:f.n,c:f.c,a:q(e,"dc:creator")?.textContent||"",
+      d:Date.parse(q(e,"pubDate","published","updated")?.textContent)||0,
+      img:http(q(e,"media:content","media:thumbnail")?.getAttribute("url")),
+      html:q(e,"content:encoded","content")?.textContent||q(e,"description","summary")?.textContent||""};
+  });
 }
-function loadFeed(f){
-  const ctl=new AbortController(),st={done:false};
-  return Promise.any([
-    timedFetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(f.f),9000,ctl.signal).then(r=>r.json()).then(j=>parseR2J(j,f)),
-    timedFetch(f.f,7000,ctl.signal).then(r=>r.text()).then(x=>parseXml(x,f)),
-    later(2500,st,()=>relayText(f.f,10000).then(x=>parseXml(x,f)))
-  ]).finally(()=>{st.done=true;ctl.abort()});
-}
-let renderQueued=false;
-function queueRender(){if(renderQueued)return;renderQueued=true;requestAnimationFrame(()=>{renderQueued=false;if(state.view!=="sources")render()})}
-function merge(list){
-  const map=new Map(items.map(i=>[i.id,i]));
-  list.forEach(i=>{const old=map.get(i.id);map.set(i.id,old&&old.full?{...i,full:old.full}:i)});
-  items=[...map.values()].sort((a,b)=>b.date-a.date).slice(0,400);
-}
-function saveItems(){
-  // keep storage small: full content only for the newest 60, capped per article
-  const slim=items.map((i,k)=>({...i,full:undefined,content:k<60?i.content.slice(0,60000):"",summary:i.summary.slice(0,1500)}));
-  if(!ls.set("rd_items_v2",slim))ls.set("rd_items_v2",slim.map(i=>({...i,content:""})));
-}
+const loadFeed=f=>withBackup(
+  ()=>get("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(f.f),9000).then(r=>r.json()).then(j=>{if(j.status!=="ok"||!j.items.length)throw 0;return fromJson(j,f)}),
+  ()=>relay(f.f,10000).then(x=>{const r=fromXml(x,f);if(!r.length)throw 0;return r}),
+  2500);
 async function refresh(){
-  if(state.loading)return;
-  if(!navigator.onLine){setStatus("You’re offline. Showing saved articles. ",true);return}
-  state.loading=true;feedErr={};
-  let done=0;const total=feeds.length;
-  setStatus("Updating…");progress(0.04);
-  await Promise.all(feeds.map(f=>loadFeed(f)
-    .then(list=>{merge(list);queueRender()})
-    .catch(()=>{feedErr[f.f]=true})
-    .finally(()=>{done++;progress(done/total)})));
-  state.loading=false;progress(0);saveItems();
-  const bad=Object.keys(feedErr).length;
-  if(bad===total&&!items.length)setStatus("Nothing could load. Check your connection, or open this from its web link rather than a file preview. ",true);
-  else setStatus(`${items.length} articles. Updated ${new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}.${bad?` ${bad} source${bad>1?"s":""} didn’t respond.`:""} `,true);
-  if(state.view==="sources")renderSources();else render();
-  ls.set("rd_last",Date.now());
-  idlePrefetch();
+  if(loading)return;loading=true;failed.clear();
+  let done=0;status("Updating…");
+  await Promise.all(feeds.map(f=>loadFeed(f).then(list=>{
+      list.forEach(i=>{if(!i.img){const m=i.html.match(/<img[^>]+src=["']([^"']+)/i);i.img=m?http(m[1]):""}});
+      const map=new Map(items.map(i=>[i.id,i]));list.forEach(i=>i.id&&map.set(i.id,i));
+      items=[...map.values()].sort((a,b)=>b.d-a.d).slice(0,300);
+      drawList();
+    },()=>failed.add(f.f)).finally(()=>{const b=$("#bar");if(b)b.style.width=(++done/feeds.length*100)+"%"})));
+  loading=false;const b=$("#bar");if(b)b.style.width=0;
+  store.set("items3",items.map((i,k)=>k<60?i:{...i,html:plain(i.html).slice(0,300)}));
+  store.set("updated",Date.now());
+  status(`${items.length} articles. Updated ${new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}.${failed.size?` ${failed.size} didn’t respond.`:""} `,true);
+  if(view==="sources")drawSources();
 }
-function progress(p){const b=$(".bar");if(b)b.style.width=p?Math.round(p*100)+"%":"0"}
-function setStatus(t,btn){
-  $("#status").innerHTML=esc(t)+(btn?'<button id="rf">Refresh</button>':"");
-  if(btn)$("#rf").onclick=refresh;
-}
+function status(t,btn){$("#status").innerHTML=esc(t)+(btn?"<u id=rf>Refresh</u>":"")}
 
-/* ================= views ================= */
-const fmtDate=(ms,long)=>{if(!ms)return"";const d=new Date(ms);
-  return long?d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}):d.toLocaleDateString("en-US",{month:"short",day:"numeric"})};
-const num=k=>"No. "+String(k+1).padStart(3,"0");
-const VIEWS=["index","contents","grid"],LABEL={index:"List",contents:"Contents",grid:"Grid"};
-const visible=()=>items.filter(i=>state.cat==="all"||(state.cat==="unread"?!readSet.has(i.id):i.cat===state.cat));
-
-function renderTop(){
-  if(state.view==="sources"){
-    $("#top").innerHTML=`<span class="brand">Sources</span><span class="sp"></span><button class="themeBtn" aria-label="Toggle dark mode"></button><button data-view="${esc(state.last||"index")}">Done</button><span class="bar"></span>`;
-    return;
-  }
+/* ---------- views ---------- */
+const ORDER=["list","contents","grid"],NAME={list:"List",contents:"Contents",grid:"Grid"};
+function drawTop(){
+  if(view==="sources"){$("#top").innerHTML=`<span>Sources</span><i></i><button class=theme></button><button data-go=done>Done</button><span id=bar></span>`;return}
   const cats=["all","unread",...new Set(feeds.map(f=>f.c))];
-  if(!cats.includes(state.cat))state.cat="all";
-  const next=VIEWS[(VIEWS.indexOf(state.view)+1)%VIEWS.length];
-  $("#top").innerHTML=`<select id="catSel" aria-label="Filter">${cats.map(c=>`<option value="${esc(c)}"${c===state.cat?" selected":""}>${esc(c)} ▾</option>`).join("")}</select>
-    <span class="sp"></span>
-    <button data-view="${next}">${LABEL[state.view]}</button>
-    <button class="themeBtn" aria-label="Toggle dark mode"></button>
-    <button data-view="sources">Sources</button><span class="bar"></span>`;
-  $("#catSel").onchange=e=>{state.cat=e.target.value;render();scrollTo(0,0)};
+  $("#top").innerHTML=`<span><select id=cat>${cats.map(c=>`<option${c===cat?" selected":""}>${esc(c)}</option>`).join("")}</select> ▾</span><i></i>
+    <button data-go=next>${NAME[view]}</button><button class=theme></button><button data-go=sources>Sources</button><span id=bar></span>`;
 }
-const imgTag=i=>i.img?`<img src="${esc(i.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:"";
-function render(){
-  const keep=$("#top .bar")?.style.width;
-  renderTop();if(keep)progress(parseFloat(keep)/100);
-  if(state.view==="sources")return renderSources();
-  const v=visible(),el=$("#view");
-  if(!items.length){el.innerHTML='<div class="loading">Loading articles…</div>';return}
-  if(!v.length){el.innerHTML='<div class="loading">Nothing here.</div>';return}
-  const r=i=>readSet.has(i.id)?" read":"";
-  if(state.view==="contents"){
-    el.innerHTML='<div class="toc">'+v.map(i=>`<div class="row${r(i)}" data-id="${esc(i.id)}"><div class="t">${esc(i.title)}</div><div class="im${i.img?"":" none"}">${imgTag(i)}</div><div class="m">${esc(i.src)} – ${fmtDate(i.date)}</div></div>`).join("")+'</div>';
-  }else if(state.view==="grid"){
-    el.innerHTML='<div class="grid">'+v.map((i,k)=>`<div class="cell${r(i)}" data-id="${esc(i.id)}"><div class="ph">${i.img?imgTag(i):`<span>(${k+1})</span>`}</div><div class="cap">${esc(i.title)}<span>${esc(i.src)}, ${fmtDate(i.date,true)}</span></div></div>`).join("")+'</div>';
-  }else{
-    el.innerHTML=v.map((i,k)=>`<a class="line${r(i)}" data-id="${esc(i.id)}"><span class="no">${num(k)}</span><span class="gap"></span>${esc(i.cat)}<span class="gap"></span><span class="t">${esc(i.src)}, “${esc(i.title)}”</span></a>`).join("");
+const pic=i=>`<div class=pic>${i.img?`<img src="${esc(i.img)}" loading=lazy decoding=async referrerpolicy=no-referrer onerror="this.remove()">`:""}</div>`;
+function drawList(){
+  if(view==="sources")return;
+  const v=items.filter(i=>cat==="all"||(cat==="unread"?!seen.has(i.id):i.c===cat)),r=i=>seen.has(i.id)?" read":"",id=i=>`data-id="${esc(i.id)}"`;
+  $("#view").innerHTML=!items.length?'<p class=mute>Loading articles…</p>':!v.length?'<p class=mute>Nothing here.</p>':
+    view==="contents"?v.map(i=>`<div class="toc${r(i)}" ${id(i)}><div>${esc(i.t)}</div>${i.img?pic(i):"<div></div>"}<div class=m>${esc(i.s)} – ${date(i.d)}</div></div>`).join(""):
+    view==="grid"?`<div class=grid>${v.map(i=>`<div class="cell${r(i)}" ${id(i)}>${pic(i)}${esc(i.t)}<div class=mute>${esc(i.s)}, ${date(i.d,1)}</div></div>`).join("")}</div>`:
+    v.map((i,k)=>`<a class="row${r(i)}" ${id(i)}>${no(k)}<span class=g></span>${esc(i.c)}<span class=g></span>${esc(i.s)}, “${esc(i.t)}”</a>`).join("");
+}
+function drawSources(){
+  $("#view").innerHTML=feeds.map((f,k)=>`<div class=src><span>${no(k)}<span class=g></span>${esc(f.c)}<span class=g></span>${esc(f.n)}${failed.has(f.f)?' <span class=mute>(no response)</span>':""}</span><span class=mute><a href="${esc(f.f)}" target=_blank>rss</a> · <u data-del=${k}>remove</u></span></div>`).join("")+
+   `<form id=add><input name=n placeholder=Name required><input name=f placeholder="Feed URL" type=url required><input name=c placeholder=Tag style="flex:0 1 80px"><button><u>Add</u></button></form><p class=mute style="margin-top:14px">Most sites keep their feed at /feed or /rss. <u id=reset>Reset sources</u></p>`;
+}
+function draw(){drawTop();view==="sources"?drawSources():drawList()}
+function setFeeds(f){feeds=f;store.set("feeds3",f);drawTop();drawSources();refresh()}
+
+/* ---------- articles ---------- */
+const cache=new Map(),saved=store.get("art3",{});
+function article(i){
+  if(saved[i.id])return Promise.resolve(saved[i.id]);
+  if(!cache.has(i.id)){
+    const p=(plain(i.html).length>1500?Promise.resolve(i.html):withBackup(
+      ()=>get("https://r.jina.ai/"+i.l,18000).then(r=>r.text()).then(t=>{
+        const md=t.split("Markdown Content:").pop().trim();if(md.length<500)throw 0;
+        return need(MARKED).then(()=>marked.parse(md))}),
+      ()=>Promise.all([relay(i.l,14000),need(READABILITY)]).then(([h])=>{
+        const d=new DOMParser().parseFromString(h,"text/html");d.head.insertAdjacentHTML("afterbegin",`<base href="${esc(i.l)}">`);
+        const r=new Readability(d).parse();if(!r||plain(r.content).length<400)throw 0;return r.content}),
+      3000)).then(h=>{
+        saved[i.id]=h;const k=Object.keys(saved);if(k.length>25)delete saved[k[0]];store.set("art3",saved);return h});
+    p.catch(()=>cache.delete(i.id));cache.set(i.id,p);
   }
+  return cache.get(i.id);
 }
-function renderSources(){
-  $("#view").innerHTML=feeds.map((f,k)=>`
-    <div class="src-row"><span>${num(k)}<span class="gap"></span>${esc(f.c)}<span class="gap"></span>${esc(f.n)}${feedErr[f.f]?' <span class="read">(no response)</span>':""}</span>
-      <span class="x">${f.s?`<a href="${esc(f.s)}" target="_blank" rel="noopener">site</a>`:""}<a href="${esc(f.f)}" target="_blank" rel="noopener">rss</a><button data-del="${k}">remove</button></span>
-    </div>`).join("")+`
-    <form id="addForm"><input id="aN" placeholder="Name"><input id="aU" placeholder="Feed URL" inputmode="url" autocapitalize="off"><input id="aC" placeholder="Tag" style="flex:0 1 90px"><button>Add</button></form>
-    <div class="note">Most sites keep their feed at /feed or /rss. <button id="exp">Copy OPML</button> · <button id="rst">Reset sources</button></div>`;
-  $("#addForm").onsubmit=e=>{e.preventDefault();
-    const n=$("#aN").value.trim(),u=$("#aU").value.trim(),c=($("#aC").value.trim()||"mine").toLowerCase();
-    if(!n||!/^https?:\/\//.test(u))return;
-    feeds.push({n,c,s:"",f:u});ls.set("rd_feeds_v2",feeds);renderSources();refresh()};
-  $("#rst").onclick=()=>{feeds=DEFAULT_FEEDS.slice();ls.set("rd_feeds_v2",feeds);renderSources();refresh()};
-  $("#exp").onclick=async e=>{
-    const x=s=>s.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
-    const o='<?xml version="1.0"?>\n<opml version="2.0"><head><title>Index</title></head><body>\n'+feeds.map(f=>`<outline type="rss" text="${x(f.n)}" xmlUrl="${x(f.f)}"/>`).join("\n")+"\n</body></opml>";
-    try{await navigator.clipboard.writeText(o);e.target.textContent="Copied"}catch(_){e.target.textContent="Copy blocked"}};
+function clean(h,base){
+  const d=document.createElement("div");
+  d.innerHTML=DOMPurify.sanitize(h,{FORBID_TAGS:["style","form","input","button"],FORBID_ATTR:["style","class","id","width","height","srcset"]});
+  d.querySelectorAll("a").forEach(a=>{try{a.href=new URL(a.getAttribute("href"),base)}catch(e){}a.target="_blank"});
+  d.querySelectorAll("img").forEach(m=>{try{m.src=new URL(m.dataset.src||m.getAttribute("src"),base)}catch(e){return m.remove()}m.loading="lazy";m.referrerPolicy="no-referrer";m.setAttribute("onerror","this.remove()")});
+  return d.innerHTML;
 }
 
-/* ================= articles ================= */
-const artMem=new Map();          // id -> Promise<html>
-let artStore=ls.get("rd_art",{});// id -> html (last ~25 opened)
-const textLen=h=>{const d=document.createElement("div");d.innerHTML=h||"";return d.textContent.trim().length};
-function keepArticle(id,html){
-  artStore[id]=html;const keys=Object.keys(artStore);
-  while(keys.length>25)delete artStore[keys.shift()];
-  while(!ls.set("rd_art",artStore)&&Object.keys(artStore).length>1)delete artStore[Object.keys(artStore)[0]];
-}
-function viaJina(url){
-  return timedFetch("https://r.jina.ai/"+url,18000).then(r=>r.text()).then(t=>{
-    let md=t.includes("Markdown Content:")?t.split("Markdown Content:").slice(1).join("Markdown Content:"):t;
-    md=md.trim();
-    if(md.length<500||/^\s*\{/.test(md))throw new Error("jina thin");
-    return libsReady.then(()=>marked.parse(md));
-  });
-}
-function viaReadability(url){
-  return relayText(url,14000).then(html=>libsReady.then(()=>{
-    const doc=new DOMParser().parseFromString(html,"text/html");
-    const b=doc.createElement("base");b.href=url;doc.head.prepend(b);
-    const r=new Readability(doc).parse();
-    if(!r||textLen(r.content)<400)throw new Error("thin");
-    return r.content;
-  }));
-}
-function getArticle(i){
-  if(artStore[i.id])return Promise.resolve(artStore[i.id]);
-  if(artMem.has(i.id))return artMem.get(i.id);
-  const feedHtml=i.content||i.summary;
-  let p;
-  if(textLen(feedHtml)>1500)p=Promise.resolve(feedHtml);       // feed already has the full text
-  else if(!i.link)p=Promise.reject(new Error("no link"));
-  else{const st={done:false};p=Promise.any([viaJina(i.link),later(3000,st,()=>viaReadability(i.link))]).finally(()=>st.done=true)}  // Jina first, relays as backup
-  p=p.then(h=>{keepArticle(i.id,h);return h});
-  p.catch(()=>artMem.delete(i.id));
-  artMem.set(i.id,p);return p;
-}
-function prefetch(id){const i=items.find(x=>x.id===id);if(i)getArticle(i).catch(()=>{})}
-function idlePrefetch(){
-  // quietly warm the newest few unread articles that need fetching
-  const todo=items.filter(i=>!readSet.has(i.id)&&textLen(i.content||i.summary)<=1500&&i.link&&!artStore[i.id]).slice(0,4);
-  todo.forEach((i,k)=>setTimeout(()=>prefetch(i.id),1500+k*2500));
-}
-function clean(html,base){
-  const out=DOMPurify.sanitize(html,{FORBID_TAGS:["style","form","input","button","script","noscript"],FORBID_ATTR:["style","class","width","height","id"]});
-  const tmp=document.createElement("div");tmp.innerHTML=out;
-  tmp.querySelectorAll("a").forEach(a=>{try{a.href=new URL(a.getAttribute("href"),base).href}catch(e){}a.target="_blank";a.rel="noopener"});
-  tmp.querySelectorAll("img").forEach(im=>{const s=im.getAttribute("data-src")||im.getAttribute("data-lazy-src")||im.getAttribute("src");
-    if(!s){im.remove();return}try{im.src=new URL(s,base).href}catch(e){}
-    im.removeAttribute("srcset");im.loading="lazy";im.decoding="async";im.referrerPolicy="no-referrer";im.setAttribute("onerror","this.remove()")});
-  tmp.querySelectorAll("img[src*='feedburner'],img[src*='pixel'],img[src$='.gif'][width='1']").forEach(x=>x.remove());
-  return tmp.innerHTML;
-}
+/* ---------- reader: one layer, open or closed ---------- */
+const R=$("#reader");let openId=null,anim=null,blockTapUntil=0,skipPop=false;
+function slide(from,to,ms){anim?.cancel();anim=R.animate([{transform:`translateX(${from})`},{transform:`translateX(${to})`}],{duration:ms,easing:"cubic-bezier(.2,.8,.2,1)"});return anim.finished.catch(()=>{})}
 async function openArticle(id){
-  const i=items.find(x=>x.id===id);if(!i)return;
-  state.openId=id;
-  readSet.add(i.id);ls.set("rd_read",[...readSet].slice(-3000));
-  const R=$("#reader");
-  if(!R.classList.contains("open")){
-    R.style.transform="translate3d(100%,0,0)";R.classList.add("open");R.scrollTop=0;
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{R.classList.add("anim");R.style.transform="translate3d(0,0,0)";
-      setTimeout(()=>R.classList.remove("anim"),340)}));
-    try{history.pushState({reader:1},"")}catch(e){}
-  }
-  document.body.style.overflow="hidden";
-  const head=`<h1>${esc(i.cat)}<span class="gap"></span>${esc(i.src)}, “${esc(i.title)}”</h1><div class="by">${i.author?esc(i.author)+", ":""}${fmtDate(i.date,true)}</div>`;
-  const end=`<div class="endnote"><a href="${esc(safeUrl(i.link))}" target="_blank" rel="noopener">Original on ${esc(i.src)}</a></div>`;
-  await libsReady;
-  const cached=artStore[i.id];
-  if(cached){$("#art").innerHTML=head+`<div class="body">${clean(cached,i.link)}</div>`+end;return}
-  // show the feed's excerpt straight away while the full text arrives
-  const teaser=i.summary||i.content;
-  $("#art").innerHTML=head+(teaser?`<div class="body">${clean(teaser,i.link)}</div>`:"")+`<div class="loading" id="artLoad">Loading full text…</div>`;
-  try{
-    const html=await getArticle(i);
-    if(state.openId!==id)return;
-    $("#art").innerHTML=head+`<div class="body">${clean(html,i.link)}</div>`+end;
-  }catch(e){
-    if(state.openId!==id)return;
-    const l=$("#artLoad");if(l)l.outerHTML=`<div class="endnote">The full text couldn’t be loaded (it may be paywalled). <a href="${esc(safeUrl(i.link))}" target="_blank" rel="noopener">Open on ${esc(i.src)}</a></div>`;
-  }
+  const i=items.find(x=>x.id===id);if(!i||openId)return;
+  openId=id;seen.add(id);store.set("seen",[...seen].slice(-3000));
+  document.querySelectorAll("[data-id]").forEach(e=>e.dataset.id===id&&e.classList.add("read"));
+  const head=`${esc(i.c)}<span class=g></span>${esc(i.s)}, “${esc(i.t)}”<div class=mute>${esc(i.a)}${i.a&&i.d?", ":""}${date(i.d,1)}</div>`;
+  const show=(h,extra)=>{if(openId===id)$("#art").innerHTML=head+h+extra};
+  show("",'<p class="mute body">Loading…</p>');
+  R.hidden=false;R.scrollTop=0;history.pushState({r:1},"");
+  slide("100%","0",280);
+  try{await need(PURIFY)}catch(e){}
+  if(window.DOMPurify)show(`<div class=body>${clean(i.html,i.l)}</div>`,"<p class=mute id=more>Loading full text…</p>");
+  try{const h=await article(i);await need(PURIFY);show(`<div class=body>${clean(h,i.l)}</div>`,`<p class=end><a href="${esc(http(i.l))}" target=_blank>Original on ${esc(i.s)}</a></p>`)}
+  catch(e){const m=openId===id&&$("#more");if(m)m.outerHTML=`<p class=end>The full text couldn’t be loaded (it may be paywalled). <a href="${esc(http(i.l))}" target=_blank>Open on ${esc(i.s)}</a></p>`}
 }
-function closeReader(fromPop){
-  const R=$("#reader");if(!R.classList.contains("open"))return;
-  if(!fromPop&&history.state&&history.state.reader){history.back();return}   // popstate will finish the close
-  R.classList.add("anim");R.style.transform="translate3d(100%,0,0)";
-  setTimeout(()=>{R.classList.remove("open","anim","drag");R.style.transform="";},330);
-  document.body.style.overflow="";state.openId=null;render();
+async function closeArticle(animated){
+  if(!openId)return;openId=null;blockTapUntil=Date.now()+260;
+  if(animated)await slide(new DOMMatrix(getComputedStyle(R).transform).m41+"px","100%",240);
+  if(openId)return; // a new article opened meanwhile
+  anim?.cancel();R.style.transform="";R.hidden=true;
 }
-function applyFs(){const R=$("#reader");R.classList.remove("fs-s","fs-l");if(fsLevel===0)R.classList.add("fs-s");if(fsLevel===2)R.classList.add("fs-l")}
+function back(){if(!openId)return;closeArticle(true);if(history.state?.r){skipPop=true;history.back()}}
+addEventListener("popstate",()=>{if(skipPop)skipPop=false;else closeArticle(false)}); // browser already animated its own back
 
-/* ================= events ================= */
-document.addEventListener("click",e=>{
-  if(e.target.closest(".themeBtn")){toggleTheme();return}
-  const v=e.target.closest("[data-view]");
-  if(v){if(v.dataset.view==="sources")state.last=state.view;else ls.set("rd_view",v.dataset.view);
-        state.view=v.dataset.view;render();scrollTo(0,0);return}
-  const d=e.target.closest("[data-del]");if(d){feeds.splice(+d.dataset.del,1);ls.set("rd_feeds_v2",feeds);renderSources();return}
-  const r=e.target.closest("[data-id]");if(r&&!$("#reader").contains(r))openArticle(r.dataset.id);
-});
-// start fetching an article the moment a finger or cursor lands on it
-["touchstart","mouseover"].forEach(ev=>document.addEventListener(ev,e=>{
-  const r=e.target.closest&&e.target.closest("[data-id]");if(r)prefetch(r.dataset.id)},{passive:true}));
-$("#back").onclick=()=>closeReader();
-$("#fs").onclick=()=>{fsLevel=(fsLevel+1)%3;ls.set("rd_fs",fsLevel);applyFs()};
-addEventListener("keydown",e=>{if(e.key==="Escape")closeReader()});
-addEventListener("popstate",()=>closeReader(true));
-
-/* swipe right to go back, like iPhone apps */
-(function(){
-  const R=$("#reader");let x0=0,y0=0,t0=0,dx=0,mode=null,lastX=0,lastT=0,v=0;
-  const hScrollable=el=>{for(;el&&el!==R;el=el.parentElement){if(el.scrollWidth>el.clientWidth+2&&getComputedStyle(el).overflowX!=="visible")return true}return false};
-  R.addEventListener("touchstart",e=>{
-    if(e.touches.length!==1)return;const t=e.touches[0];
-    x0=lastX=t.clientX;y0=t.clientY;t0=lastT=performance.now();dx=0;v=0;
-    mode=hScrollable(e.target)&&x0>30?"skip":null;
-  },{passive:true});
+/* swipe right to go back; in Safari the left edge stays Safari's own gesture */
+{
+  const edge=navigator.standalone||matchMedia("(display-mode:standalone)").matches?0:24;
+  let x0,y0,t0,dx,mode;
+  const snap=()=>slide(dx+"px","0",200).then(()=>{if(!anim||anim.playState!=="running")R.style.transform=""});
+  R.addEventListener("touchstart",e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=e.timeStamp;dx=0;mode=e.touches.length>1||x0<edge?"off":""},{passive:true});
   R.addEventListener("touchmove",e=>{
-    if(mode==="skip"||mode==="v"||e.touches.length!==1)return;const t=e.touches[0];
-    const mx=t.clientX-x0,my=t.clientY-y0;
-    if(!mode){
-      if(Math.abs(mx)<8&&Math.abs(my)<8)return;
-      mode=(mx>0&&Math.abs(mx)>Math.abs(my)*1.2)?"h":"v";
-      if(mode==="h")R.classList.add("drag");else return;
-    }
-    e.preventDefault();
-    dx=Math.max(0,mx);
-    const now=performance.now(),dt=now-lastT;if(dt>4)v=(t.clientX-lastX)/dt;lastX=t.clientX;lastT=now;
-    R.style.transform=`translate3d(${dx}px,0,0)`;
+    if(mode==="off"||mode==="v")return;
+    const t=e.touches[0],mx=t.clientX-x0,my=t.clientY-y0;
+    if(!mode){if(Math.hypot(mx,my)<10)return;mode=mx>Math.abs(my)*1.3?"h":"v";if(mode==="v")return;anim?.cancel()}
+    e.preventDefault();dx=Math.max(0,mx);R.style.transform=`translateX(${dx}px)`;
   },{passive:false});
-  const end=()=>{
-    if(mode!=="h"){mode=null;return}
-    mode=null;R.classList.remove("drag");
-    const avg=dx/Math.max(1,performance.now()-t0);
-    if(dx>innerWidth*0.33||(dx>40&&(v>0.45||avg>0.6))){closeReader()}
-    else{R.classList.add("anim");R.style.transform="translate3d(0,0,0)";setTimeout(()=>R.classList.remove("anim"),330)}
-  };
-  R.addEventListener("touchend",end);R.addEventListener("touchcancel",end);
-})();
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-ls.get("rd_last",0)>15*60e3)refresh()});
+  R.addEventListener("touchend",e=>{
+    if(mode!=="h")return;mode="";e.preventDefault(); // no phantom tap on the list underneath
+    if(dx>innerWidth/3||dx/(e.timeStamp-t0)>.5)back();else snap();
+  });
+  R.addEventListener("touchcancel",()=>{if(mode==="h"){mode="";snap()}});
+}
 
-/* ================= start ================= */
-applyTheme();applyFs();
-if(items.length)setStatus(`${items.length} saved articles. Updating…`);
-render();
-refresh();
-if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{
+  const t=e.target;
+  if(t.closest(".theme")){const m=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=m;try{localStorage.theme=m}catch(_){}return}
+  if(R.contains(t))return;
+  if(Date.now()<blockTapUntil)return e.preventDefault();
+  const go=t.closest("[data-go]")?.dataset.go;
+  if(go){view=go==="sources"?"sources":go==="done"?store.get("view","list"):ORDER[(ORDER.indexOf(view)+1)%3];
+    if(view!=="sources")store.set("view",view);draw();scrollTo(0,0);return}
+  if(t.dataset.del!=null)return setFeeds(feeds.filter((_,k)=>k!=t.dataset.del));
+  if(t.id==="reset")return setFeeds(FEEDS);
+  if(t.id==="rf")return refresh();
+  const row=t.closest("[data-id]");if(row)openArticle(row.dataset.id);
+});
+document.addEventListener("change",e=>{if(e.target.id==="cat"){cat=e.target.value;drawList();scrollTo(0,0)}});
+document.addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);setFeeds([...feeds,{n:f.get("n"),f:f.get("f"),c:(f.get("c")||"mine").toLowerCase()}])});
+document.addEventListener("pointerdown",e=>{const r=!R.contains(e.target)&&e.target.closest("[data-id]"),i=r&&items.find(x=>x.id===r.dataset.id);if(i){article(i).catch(()=>{});need(PURIFY).catch(()=>{})}},{passive:true});
+$("#back").onclick=back;
+$("#size").onclick=()=>{const s=[17,20,15],n=s[(s.indexOf(store.get("fs",17))+1)%3];store.set("fs",n);R.style.setProperty("--fs",n+"px")};
+addEventListener("keydown",e=>e.key==="Escape"&&back());
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-store.get("updated",0)>9e5)refresh()});
+
+/* ---------- start ---------- */
+if(view==="sources")view="list";
+R.style.setProperty("--fs",store.get("fs",17)+"px");
+if(history.state?.r)history.replaceState(null,"");
+draw();refresh();
+if(location.protocol==="https:")navigator.serviceWorker?.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>

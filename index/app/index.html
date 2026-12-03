@@ -252,7 +252,7 @@ const back=()=>closeArticle(true);
 /* ---------- events ---------- */
 document.addEventListener("click",e=>{
   const t=e.target;
-  if(t.closest(".theme")){const m=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=m;try{localStorage.theme=m}catch(_){}return}
+  if(t.closest(".theme")){const m=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=m;try{localStorage.theme=m}catch(_){}location.reload();return}
   if(R.contains(t))return;
   if(Date.now()<blockTapUntil)return e.preventDefault();
   const go=t.closest("[data-go]")?.dataset.go;

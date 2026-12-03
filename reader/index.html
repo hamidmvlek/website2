@@ -185,7 +185,7 @@ function drawList(){
 }
 function drawSources(){
   $("#view").innerHTML=feeds.map((f,k)=>`<div class=src><span>${no(k)}<span class=g></span>${esc(f.c)}<span class=g></span>${esc(f.n)}${failed.has(f.f)?' <span class=mute>(no response)</span>':""}</span><span class=mute><a href="${esc(f.f)}" target=_blank>rss</a> · <u data-del=${k}>remove</u></span></div>`).join("")+
-   `<form id=add><input name=n placeholder=Name required><input name=f placeholder="Feed URL" type=url required><input name=c placeholder=Tag style="flex:0 1 80px"><button><u>Add</u></button></form><p class=mute style="margin-top:14px">Most sites keep their feed at /feed or /rss. <u id=reset>Reset sources</u></p>`;
+   `<form id=add><input name=n placeholder=Name required><input name=f placeholder="Feed URL" type=url required><input name=c placeholder=Tag style="flex:0 1 80px"><button><u>Add</u></button></form><p class=mute style="margin-top:14px">Most sites keep their feed at /feed or /rss. <u id=reset>Reset sources</u></p><form id=addArt><input name=u placeholder="Paste an article link" type=url required><button><u>Save article</u></button></form><p class=mute style="margin-top:14px">It’s kept under saved, with its full text.</p>`;
 }
 function draw(){drawTop();view==="sources"?drawSources():drawList()}
 function setFeeds(f){feeds=f;store.set("feeds3",f);drawTop();drawSources();refresh()}
@@ -198,6 +198,7 @@ function article(i){
     const p=(plain(i.html).length>1500?Promise.resolve(i.html):withBackup(
       ()=>get("https://r.jina.ai/"+i.l,18000).then(r=>r.text()).then(t=>{
         const md=t.split("Markdown Content:").pop().trim();if(md.length<500)throw 0;
+        const title=t.match(/^Title:\s*(.+)$/m);if(title&&i.c==="link"){i.t=title[1].trim();if(starred[i.id])store.set("starred",starred)}
         return need(MARKED).then(()=>marked.parse(md))}),
       ()=>Promise.all([relay(i.l,14000),need(READABILITY)]).then(([h])=>{
         const d=new DOMParser().parseFromString(h,"text/html");d.head.insertAdjacentHTML("afterbegin",`<base href="${esc(i.l)}">`);
@@ -225,8 +226,8 @@ async function openArticle(id){
   starLabel(id);
   openId=id;seen.add(id);store.set("seen",[...seen].slice(-3000));
   document.querySelectorAll("[data-id]").forEach(e=>e.dataset.id===id&&e.classList.add("read"));
-  const head=`${esc(i.c)}<span class=g></span>${esc(i.s)}, “${esc(i.t)}”<div class=mute>${esc(i.a)}${i.a&&i.d?", ":""}${date(i.d,1)}</div>`;
-  const show=(h,extra)=>{if(openId===id)$("#art").innerHTML=head+h+extra};
+  const head=()=>`${esc(i.c)}<span class=g></span>${esc(i.s)}, “${esc(i.t)}”<div class=mute>${esc(i.a)}${i.a&&i.d?", ":""}${date(i.d,1)}</div>`;
+  const show=(h,extra)=>{if(openId===id)$("#art").innerHTML=head()+h+extra};
   show("",'<p class="mute body">Loading…</p>');
   R.hidden=false;R.scrollTop=0;
   slide("100%","0",280);
@@ -278,7 +279,13 @@ document.addEventListener("click",e=>{
   const row=t.closest("[data-id]");if(row)openArticle(row.dataset.id);
 });
 document.addEventListener("change",e=>{if(e.target.id==="cat"){cat=e.target.value;drawTop();drawList();$("#scroll").scrollTop=0}});
-document.addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);setFeeds([...feeds,{n:f.get("n"),f:f.get("f"),c:(f.get("c")||"mine").toLowerCase()}])});
+document.addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);
+  if(e.target.id==="addArt"){
+    const u=f.get("u"),host=new URL(u).hostname.replace(/^www\./,"");
+    const i={id:u,t:host,l:u,s:host,c:"link",a:"",d:Date.now(),img:"",html:""};
+    starred[u]={item:i,html:""};store.set("starred",starred);
+    view=store.get("view","list");cat="saved";draw();openArticle(u);return}
+  setFeeds([...feeds,{n:f.get("n"),f:f.get("f"),c:(f.get("c")||"mine").toLowerCase()}])});
 document.addEventListener("pointerdown",e=>{const r=!R.contains(e.target)&&e.target.closest("[data-id]"),i=r&&(items.find(x=>x.id===r.dataset.id)||starred[r.dataset.id]?.item);if(i){article(i).catch(()=>{});need(PURIFY).catch(()=>{})}},{passive:true});
 function starLabel(id){$("#star").textContent=starred[id]?"Saved":"Save"}
 $("#star").onclick=()=>{

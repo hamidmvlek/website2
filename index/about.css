@@ -12,9 +12,18 @@ body {
     line-height: 1.33;
 }
 
-/* photo version: the same blurred portrait as the home page */
+/* photo version: the same blurred portrait as the home page, held still behind the text.
+   Sized so the dark lower part of the photo stays below the screen, keeping text readable. */
 body.photo {
-    background: #f2f2f2 url("../bg-4875.jpg") center / cover no-repeat fixed;
+    background: #f2f2f2;
+}
+
+body.photo::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: url("../bg-4875.jpg") center top / auto 135% no-repeat;
     background-image: image-set(url("../bg-4875.webp") type("image/webp"), url("../bg-4875.jpg") type("image/jpeg"));
 }
 
@@ -52,6 +61,10 @@ dd {
 
 dt {
     color: #666;
+}
+
+body.photo dt {
+    color: #333;
 }
 
 @media (min-width: 700px) {

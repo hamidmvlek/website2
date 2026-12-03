@@ -93,6 +93,10 @@ form button,.note button{text-decoration:underline;text-underline-offset:2px}
 /* reader */
 #reader{position:fixed;inset:0;background:var(--paper);z-index:20;overflow-y:auto;display:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #reader.open{display:block}
+#reader{transform:translate3d(0,0,0);will-change:transform}
+#reader.anim{transition:transform .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s}
+#reader.drag,#reader.anim{box-shadow:-10px 0 30px rgba(0,0,0,.18)}
+.wrap.dim{transition:opacity .32s}
 .rbar{position:sticky;top:0;z-index:2;background:var(--paper);display:flex;gap:20px;padding:calc(12px + env(safe-area-inset-top)) 20px 8px;border-bottom:1px solid var(--rule)}
 .rbar .sp{flex:1}
 article{max-width:620px;margin:0 auto;padding:22px 20px 120px}
@@ -390,7 +394,14 @@ async function openArticle(id){
   const i=items.find(x=>x.id===id);if(!i)return;
   state.openId=id;
   readSet.add(i.id);ls.set("rd_read",[...readSet].slice(-3000));
-  const R=$("#reader");R.classList.add("open");R.scrollTop=0;document.body.style.overflow="hidden";
+  const R=$("#reader");
+  if(!R.classList.contains("open")){
+    R.style.transform="translate3d(100%,0,0)";R.classList.add("open");R.scrollTop=0;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{R.classList.add("anim");R.style.transform="translate3d(0,0,0)";
+      setTimeout(()=>R.classList.remove("anim"),340)}));
+    try{history.pushState({reader:1},"")}catch(e){}
+  }
+  document.body.style.overflow="hidden";
   const head=`<h1>${esc(i.cat)}<span class="gap"></span>${esc(i.src)}, “${esc(i.title)}”</h1><div class="by">${i.author?esc(i.author)+", ":""}${fmtDate(i.date,true)}</div>`;
   const end=`<div class="endnote"><a href="${esc(safeUrl(i.link))}" target="_blank" rel="noopener">Original on ${esc(i.src)}</a></div>`;
   await libsReady;
@@ -408,7 +419,13 @@ async function openArticle(id){
     const l=$("#artLoad");if(l)l.outerHTML=`<div class="endnote">The full text couldn’t be loaded (it may be paywalled). <a href="${esc(safeUrl(i.link))}" target="_blank" rel="noopener">Open on ${esc(i.src)}</a></div>`;
   }
 }
-function closeReader(){$("#reader").classList.remove("open");document.body.style.overflow="";state.openId=null;render()}
+function closeReader(fromPop){
+  const R=$("#reader");if(!R.classList.contains("open"))return;
+  if(!fromPop&&history.state&&history.state.reader){history.back();return}   // popstate will finish the close
+  R.classList.add("anim");R.style.transform="translate3d(100%,0,0)";
+  setTimeout(()=>{R.classList.remove("open","anim","drag");R.style.transform="";},330);
+  document.body.style.overflow="";state.openId=null;render();
+}
 function applyFs(){const R=$("#reader");R.classList.remove("fs-s","fs-l");if(fsLevel===0)R.classList.add("fs-s");if(fsLevel===2)R.classList.add("fs-l")}
 
 /* ================= events ================= */
@@ -423,10 +440,42 @@ document.addEventListener("click",e=>{
 // start fetching an article the moment a finger or cursor lands on it
 ["touchstart","mouseover"].forEach(ev=>document.addEventListener(ev,e=>{
   const r=e.target.closest&&e.target.closest("[data-id]");if(r)prefetch(r.dataset.id)},{passive:true}));
-$("#back").onclick=closeReader;
+$("#back").onclick=()=>closeReader();
 $("#fs").onclick=()=>{fsLevel=(fsLevel+1)%3;ls.set("rd_fs",fsLevel);applyFs()};
-addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#reader").classList.contains("open"))closeReader()});
-addEventListener("popstate",()=>{if($("#reader").classList.contains("open"))closeReader()});
+addEventListener("keydown",e=>{if(e.key==="Escape")closeReader()});
+addEventListener("popstate",()=>closeReader(true));
+
+/* swipe right to go back, like iPhone apps */
+(function(){
+  const R=$("#reader");let x0=0,y0=0,t0=0,dx=0,mode=null,lastX=0,lastT=0,v=0;
+  const hScrollable=el=>{for(;el&&el!==R;el=el.parentElement){if(el.scrollWidth>el.clientWidth+2&&getComputedStyle(el).overflowX!=="visible")return true}return false};
+  R.addEventListener("touchstart",e=>{
+    if(e.touches.length!==1)return;const t=e.touches[0];
+    x0=lastX=t.clientX;y0=t.clientY;t0=lastT=performance.now();dx=0;v=0;
+    mode=hScrollable(e.target)&&x0>30?"skip":null;
+  },{passive:true});
+  R.addEventListener("touchmove",e=>{
+    if(mode==="skip"||mode==="v"||e.touches.length!==1)return;const t=e.touches[0];
+    const mx=t.clientX-x0,my=t.clientY-y0;
+    if(!mode){
+      if(Math.abs(mx)<8&&Math.abs(my)<8)return;
+      mode=(mx>0&&Math.abs(mx)>Math.abs(my)*1.2)?"h":"v";
+      if(mode==="h")R.classList.add("drag");else return;
+    }
+    e.preventDefault();
+    dx=Math.max(0,mx);
+    const now=performance.now(),dt=now-lastT;if(dt>4)v=(t.clientX-lastX)/dt;lastX=t.clientX;lastT=now;
+    R.style.transform=`translate3d(${dx}px,0,0)`;
+  },{passive:false});
+  const end=()=>{
+    if(mode!=="h"){mode=null;return}
+    mode=null;R.classList.remove("drag");
+    const avg=dx/Math.max(1,performance.now()-t0);
+    if(dx>innerWidth*0.33||(dx>40&&(v>0.45||avg>0.6))){closeReader()}
+    else{R.classList.add("anim");R.style.transform="translate3d(0,0,0)";setTimeout(()=>R.classList.remove("anim"),330)}
+  };
+  R.addEventListener("touchend",end);R.addEventListener("touchcancel",end);
+})();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-ls.get("rd_last",0)>15*60e3)refresh()});
 
 /* ================= start ================= */

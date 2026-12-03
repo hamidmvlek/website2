@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#ffffff" id="themeColor">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Index">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Index</title>
@@ -12,86 +13,107 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.rss2json.com" crossorigin>
+<link rel="preconnect" href="https://r.jina.ai" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@mozilla/readability@0.5.0/Readability.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script>
+/* set theme before first paint, so there's no white flash in dark mode */
+(function(){var t;try{t=localStorage.getItem("rd_theme")}catch(e){}
+if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+document.documentElement.dataset.theme=t;})();
+</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@mozilla/readability@0.5.0/Readability.js"></script>
 <style>
-:root{--text:#000;--mute:#a3a3a3;--paper:#fff;--f:"Libre Caslon Text","Big Caslon","Baskerville",Georgia,serif}
+:root{--text:#000;--mute:#a3a3a3;--paper:#fff;--rule:#000;--ph:#f1f1f1;--stroke:.3px;
+  --f:"Libre Caslon Text","Big Caslon","Baskerville",Georgia,serif}
+[data-theme=dark]{--text:#e9e6df;--mute:#77746e;--paper:#121211;--rule:#e9e6df;--ph:#1e1e1c;--stroke:.12px}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--paper);color:var(--text)}
-body{font:400 13.5px/1.3 var(--f);letter-spacing:-.005em;-webkit-text-stroke:.3px currentColor;font-feature-settings:"lnum","kern";font-kerning:normal;text-rendering:optimizeLegibility;-webkit-font-smoothing:auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body{font:400 13.5px/1.3 var(--f);letter-spacing:-.005em;-webkit-text-stroke:var(--stroke) currentColor;
+  font-feature-settings:"lnum","kern";text-rendering:optimizeLegibility;-webkit-tap-highlight-color:transparent;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 a{color:inherit;text-decoration:none}
-button{font:inherit;background:none;border:0;color:inherit;cursor:pointer;padding:0}
-.wrap{max-width:820px;margin:0 auto;padding:26px 18px 100px}
-.top{display:flex;align-items:baseline;gap:18px;margin-bottom:22px;padding-bottom:8px;border-bottom:1px solid #000}
+button{font:inherit;background:none;border:0;color:inherit;cursor:pointer;padding:0;-webkit-text-stroke:inherit}
+img{-webkit-text-stroke:0}
+.wrap{max-width:820px;margin:0 auto;padding:22px 18px 100px}
+
+/* menu bar */
+.top{position:sticky;top:0;z-index:5;background:var(--paper);display:flex;align-items:baseline;gap:18px;
+  padding:12px 0 8px;margin-bottom:20px;border-bottom:1px solid var(--rule)}
 .top .brand{font-style:italic}
-.body img{-webkit-text-stroke:0}
-input::placeholder{-webkit-text-stroke:0}
-.top select{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;-webkit-appearance:none;appearance:none;cursor:pointer;letter-spacing:inherit}
-.top button{color:var(--text)}
 .top .sp{flex:1}
-.line{display:block;padding:0;cursor:pointer;white-space:normal;text-indent:-4.1em;padding-left:4.1em}
-.line:hover .t{text-decoration:underline;text-underline-offset:2px}
+.top select{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;-webkit-appearance:none;appearance:none;cursor:pointer;letter-spacing:inherit}
+.top select option{color:#000}
+.themeBtn::after{content:"Dark"}[data-theme=dark] .themeBtn::after{content:"Light"}
+.bar{position:absolute;left:0;bottom:-1px;height:1px;background:var(--mute);width:0;transition:width .25s}
+
+/* list */
+.line{display:block;cursor:pointer;text-indent:-4.1em;padding-left:4.1em}
+.line:active .t,.line:hover .t{text-decoration:underline;text-underline-offset:2px}
 .line .no{white-space:nowrap}
-.line .c{color:inherit}
-.line.read{color:var(--mute)}
-.line.read .c{color:var(--mute)}
+.read{color:var(--mute)}
 .gap{display:inline-block;width:.55em}
-.status{color:var(--mute);margin-top:20px}
+.status{color:var(--mute);margin-top:22px}
 .status button{text-decoration:underline;text-underline-offset:2px}
-.src-row{display:flex;gap:12px;align-items:baseline}
-.src-row .x{color:var(--mute);margin-left:auto;white-space:nowrap}
-.src-row .x a,.src-row .x button{margin-left:10px}
-.bad{color:var(--mute)}
-form{margin-top:24px;display:flex;flex-wrap:wrap;gap:10px}
-form input{flex:1 1 160px;font:inherit;border:0;border-bottom:1px solid #ccc;padding:4px 0;outline:none;background:none;border-radius:0;color:var(--text)}
-form button{text-decoration:underline;text-underline-offset:2px}
-.note{color:var(--mute);margin-top:16px}
-.note button{text-decoration:underline;text-underline-offset:2px}
-#reader{position:fixed;inset:0;background:var(--paper);z-index:20;overflow-y:auto;display:none;-webkit-overflow-scrolling:touch}
-#reader.open{display:block}
-.rbar{position:sticky;top:0;background:var(--paper);display:flex;gap:18px;padding:calc(14px + env(safe-area-inset-top)) 20px 10px;border-bottom:1px solid #000}
-.rbar .sp{flex:1}
-.rbar button:hover,.rbar a:hover{color:var(--text)}
-article{max-width:600px;margin:0 auto;padding:24px 20px 120px}
-article .kick{color:var(--mute)}
-article h1{font:inherit;margin:0}
-article .by{color:var(--mute);margin-bottom:28px}
-.body{font-size:16px;line-height:1.6;font-weight:400;letter-spacing:0}
-.body p{margin:0 0 1em}
-.body h2,.body h3,.body h4{font:700 1em/1.3 var(--f);margin:1.6em 0 .4em}
-.body img,.body video,.body figure{max-width:100%;height:auto;display:block;margin:1.4em 0}
-.body figure img{margin:0}
-.body figcaption{color:var(--mute);font-size:13px;margin-top:6px}
-.body blockquote{margin:1.2em 0;padding-left:1.4em;font-style:italic}
-.body a{text-decoration:underline;text-underline-offset:2px}
-.body iframe{max-width:100%}
-.endnote{margin-top:40px;color:var(--mute)}
-.endnote a{text-decoration:underline;text-underline-offset:2px}
-.loading{color:var(--mute);padding:20px 0}
-.fs-s .body{font-size:14px}.fs-l .body{font-size:19px}
-/* Contents: magazine column (left title, centre image, right italic meta) */
-.toc{display:block}
+.loading{color:var(--mute);padding:12px 0}
+
+/* contents */
 .toc .row{display:grid;grid-template-columns:1fr 168px 1fr;align-items:center;cursor:pointer;min-height:84px}
 .toc .t{text-align:center;padding:0 14px}
-.toc .im{width:168px;height:150px;background:#f2f2f2 center/cover no-repeat;justify-self:center}
+.toc .im{width:168px;height:150px;justify-self:center;background:var(--ph);overflow:hidden}
+.toc .im img,.grid .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .toc .im.none{height:84px;background:none}
 .toc .m{text-align:center;font-style:italic;padding:0 14px}
-.toc .row.read .t,.toc .row.read .m{color:var(--mute)}
-.toc .row:hover .t{text-decoration:underline;text-underline-offset:2px}
-/* Grid: photo diary with captions */
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(3,1fr)}
 .grid .cell{cursor:pointer;padding-bottom:28px}
-.grid .ph{aspect-ratio:1/1;background:#f2f2f2 center/cover no-repeat;display:flex;align-items:flex-end;padding:10px;color:var(--mute);font-style:italic}
+.grid .ph{aspect-ratio:1/1;background:var(--ph);display:flex;align-items:flex-end;padding:0;color:var(--mute);font-style:italic;overflow:hidden}
+.grid .ph span{padding:10px}
 .grid .cap{text-align:center;padding:10px 8px 0}
 .grid .cap span{display:block;color:var(--mute)}
-.grid .cell.read .cap{color:var(--mute)}
 @media (max-width:600px){
+  body{font-size:12.5px;line-height:1.32}.wrap{padding:16px 12px 90px}
   .toc .row{grid-template-columns:1fr 96px 1fr}.toc .im{width:96px;height:96px}.toc .t,.toc .m{padding:0 8px}
   .grid{grid-template-columns:repeat(2,1fr)}
 }
-@media (max-width:600px){body{font-size:12.5px;line-height:1.32}.wrap{padding:22px 12px 90px}}
+
+/* sources */
+.src-row{display:flex;gap:12px;align-items:baseline}
+.src-row .x{color:var(--mute);margin-left:auto;white-space:nowrap}
+.src-row .x a,.src-row .x button{margin-left:10px}
+form{margin-top:24px;display:flex;flex-wrap:wrap;gap:10px}
+form input{flex:1 1 160px;font:inherit;border:0;border-bottom:1px solid var(--mute);padding:4px 0;outline:none;background:none;border-radius:0;color:var(--text);-webkit-text-stroke:0}
+form button,.note button{text-decoration:underline;text-underline-offset:2px}
+.note{color:var(--mute);margin-top:16px}
+
+/* reader */
+#reader{position:fixed;inset:0;background:var(--paper);z-index:20;overflow-y:auto;display:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#reader.open{display:block}
+.rbar{position:sticky;top:0;z-index:2;background:var(--paper);display:flex;gap:20px;padding:calc(12px + env(safe-area-inset-top)) 20px 8px;border-bottom:1px solid var(--rule)}
+.rbar .sp{flex:1}
+article{max-width:620px;margin:0 auto;padding:22px 20px 120px}
+article h1{font:inherit;margin:0}
+article .by{color:var(--mute);margin-bottom:26px}
+.body{font-size:17px;line-height:1.62;letter-spacing:0}
+.body p{margin:0 0 1em}
+.body h1,.body h2,.body h3,.body h4{font:700 1em/1.3 var(--f);margin:1.6em 0 .4em}
+.body img,.body video,.body figure,.body picture{max-width:100%;height:auto;display:block;margin:1.4em 0}
+.body figure img{margin:0}
+.body figcaption{color:var(--mute);font-size:13px;margin-top:6px}
+.body blockquote{margin:1.2em 0;padding-left:1.4em;font-style:italic}
+.body a{text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
+.body iframe{max-width:100%;border:0}
+.body pre,.body code{white-space:pre-wrap;font-size:.85em}
+.body hr{border:0;border-top:1px solid var(--mute);margin:2em 0}
+.body ul,.body ol{padding-left:1.3em}
+[data-theme=dark] .body img{opacity:.9}
+.endnote{margin-top:40px;color:var(--mute)}
+.endnote a{text-decoration:underline;text-underline-offset:2px}
+.fs-s .body{font-size:15px}.fs-l .body{font-size:20px}
 </style>
 </head>
 <body>
@@ -104,15 +126,16 @@ article .by{color:var(--mute);margin-bottom:28px}
 
 <div id="reader">
   <div class="rbar">
-    <button id="back">←</button>
+    <button id="back" aria-label="Back">←</button>
     <span class="sp"></span>
     <button id="fs">Aa</button>
+    <button class="themeBtn" aria-label="Toggle dark mode"></button>
   </div>
   <article id="art"></article>
 </div>
 
 <script>
-/* ---------- feeds ---------- */
+/* ================= sources ================= */
 const DEFAULT_FEEDS=[
  {n:"Aeon",c:"mind",s:"https://aeon.co",f:"https://aeon.co/feed.rss"},
  {n:"Psyche",c:"mind",s:"https://psyche.co",f:"https://psyche.co/feed"},
@@ -123,248 +146,295 @@ const DEFAULT_FEEDS=[
  {n:"Quanta",c:"neuro",s:"https://www.quantamagazine.org",f:"https://www.quantamagazine.org/feed/"},
  {n:"Noema",c:"tech",s:"https://www.noemamag.com",f:"https://www.noemamag.com/feed/"},
  {n:"Kottke",c:"tech",s:"https://kottke.org",f:"https://feeds.kottke.org/main"},
- {n:"Hyperallergic",c:"art",s:"https://hyperallergic.com",f:"https://hyperallergic.com/feed/"},
- {n:"Rhizome",c:"art",s:"https://rhizome.org",f:"https://rhizome.org/feed/"},
+ {n:"Colossal",c:"art",s:"https://www.thisiscolossal.com",f:"https://www.thisiscolossal.com/feed/"},
  {n:"Dezeen",c:"art",s:"https://www.dezeen.com",f:"https://www.dezeen.com/feed/"},
  {n:"Public Domain Review",c:"art",s:"https://publicdomainreview.org",f:"https://publicdomainreview.org/rss.xml"},
  {n:"Atlas Obscura",c:"power",s:"https://www.atlasobscura.com",f:"https://www.atlasobscura.com/feeds/latest"},
  {n:"JSTOR Daily",c:"power",s:"https://daily.jstor.org",f:"https://daily.jstor.org/feed/"},
  {n:"Longreads",c:"power",s:"https://longreads.com",f:"https://longreads.com/feed/"}
 ];
-
-/* public CORS relays, tried in order */
-const PROXIES=[
+const RELAYS=[
  u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u),
- u=>"https://corsproxy.io/?url="+encodeURIComponent(u),
- u=>"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u)
+ u=>"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u),
+ u=>"https://corsproxy.io/?url="+encodeURIComponent(u)
 ];
 
-/* ---------- storage ---------- */
+/* ================= state ================= */
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
-          set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let feeds=ls.get("rd_feeds",DEFAULT_FEEDS);
-let items=ls.get("rd_items",[]);
+          set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+let feeds=ls.get("rd_feeds_v2",null)||DEFAULT_FEEDS.slice();
+let items=ls.get("rd_items_v2",[]);
 let readSet=new Set(ls.get("rd_read",[]));
 let feedErr={};
-let state={view:ls.get("rd_view","index"),cat:"all"};
+let state={view:ls.get("rd_view","index"),cat:"all",openId:null,loading:false};
+if(!["index","contents","grid"].includes(state.view))state.view="index";
 let fsLevel=ls.get("rd_fs",1);
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>/^https?:\/\//i.test(u||"")?u:"";
+const libsReady=new Promise(r=>document.readyState==="loading"?addEventListener("DOMContentLoaded",r):r());
 
-/* ---------- fetching ---------- */
-async function getText(url,timeout=12000){
-  let lastErr;
-  for(const p of PROXIES){
-    const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),timeout);
-    try{
-      const r=await fetch(p(url),{signal:ctl.signal});clearTimeout(t);
-      if(!r.ok)throw new Error(r.status);
-      const txt=await r.text(); if(txt&&txt.length>50)return txt;
-      throw new Error("empty");
-    }catch(e){clearTimeout(t);lastErr=e}
-  }
-  throw lastErr||new Error("failed");
+/* ================= theme ================= */
+function applyTheme(){
+  const t=document.documentElement.dataset.theme;
+  $("#themeColor").content=t==="dark"?"#121211":"#ffffff";
 }
-const pick=(el,...names)=>{for(const n of names){const x=el.getElementsByTagName(n)[0];if(x)return x}return null};
-function parseFeed(xml,feed){
-  const doc=new DOMParser().parseFromString(xml,"text/xml");
-  if(doc.querySelector("parsererror"))throw new Error("not a feed");
-  const nodes=[...doc.getElementsByTagName("item"),...doc.getElementsByTagName("entry")];
-  return nodes.slice(0,25).map(el=>{
-    const title=(pick(el,"title")?.textContent||"Untitled").trim();
-    let link=pick(el,"link");
-    link=link?(link.getAttribute("href")||link.textContent).trim():"";
-    const date=new Date((pick(el,"pubDate","published","updated","dc:date")?.textContent||"").trim());
-    const content=(pick(el,"content:encoded","content")?.textContent||"");
-    const summary=(pick(el,"description","summary")?.textContent||"");
-    const author=(pick(el,"dc:creator","author")?.textContent||"").replace(/\s+/g," ").trim();
-    let img=pick(el,"media:content","media:thumbnail")?.getAttribute("url")||"";
-    const enc=pick(el,"enclosure"); if(!img&&enc&&/image/.test(enc.getAttribute("type")||""))img=enc.getAttribute("url");
-    if(!img){const m=(content+summary).match(/<img[^>]+src=["']([^"']+)["']/i);if(m)img=m[1]}
-    return {id:link||title,title,link,src:feed.n,cat:feed.c,date:isNaN(date)?0:date.getTime(),
-            author,img:safeUrl(img),content,summary};
-  });
+function toggleTheme(){
+  const t=document.documentElement.dataset.theme==="dark"?"light":"dark";
+  document.documentElement.dataset.theme=t;try{localStorage.setItem("rd_theme",t)}catch(e){}applyTheme();
 }
-function fromRss2json(j,feed){
-  return (j.items||[]).map(it=>{
-    const content=it.content||"",summary=it.description||"";
-    let img=it.thumbnail||(it.enclosure&&/image/.test(it.enclosure.type||"")?it.enclosure.link:"");
-    if(!img){const m=(content+summary).match(/<img[^>]+src=["']([^"']+)["']/i);if(m)img=m[1]}
-    const d=new Date((it.pubDate||"").replace(" ","T")+"Z");
-    return {id:it.link||it.title,title:(it.title||"Untitled").trim(),link:it.link||"",src:feed.n,cat:feed.c,
-            date:isNaN(d)?0:d.getTime(),author:it.author||"",img:safeUrl(img),content,summary};
-  });
-}
-async function timedFetch(url,ms){
+
+/* ================= network ================= */
+function timedFetch(url,ms,signal){
   const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms);
-  try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw new Error(r.status);return r}finally{clearTimeout(t)}
+  if(signal)signal.addEventListener("abort",()=>ctl.abort());
+  return fetch(url,{signal:ctl.signal}).then(r=>{if(!r.ok)throw new Error(r.status);return r}).finally(()=>clearTimeout(t));
 }
-async function loadFeed(f){
-  // 1. direct (works when the site allows it)
-  try{const x=await (await timedFetch(f.f,6000)).text();const it=parseFeed(x,f);if(it.length)return it}catch(e){}
-  // 2. rss2json (free, CORS-enabled)
-  try{const j=await (await timedFetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(f.f),9000)).json();
-      if(j.status==="ok"&&j.items&&j.items.length)return fromRss2json(j,f)}catch(e){}
-  // 3. relays
-  return parseFeed(await getText(f.f),f);
+/* start a fallback only if the main route hasn't answered within `ms` */
+function later(ms,state,fn){return new Promise((res,rej)=>setTimeout(()=>{if(state.done)return rej(0);fn().then(res,rej)},ms))}
+/* fetch raw text through all relays at once; first good answer wins */
+function relayText(url,ms=12000){
+  const ctl=new AbortController();
+  return Promise.any(RELAYS.map(p=>timedFetch(p(url),ms,ctl.signal).then(r=>r.text()).then(t=>{if(!t||t.length<200)throw 0;return t})))
+    .finally(()=>ctl.abort());
+}
+
+/* ================= feeds ================= */
+const pick=(el,...n)=>{for(const x of n){const e=el.getElementsByTagName(x)[0];if(e)return e}return null};
+const firstImg=h=>{const m=(h||"").match(/<img[^>]+src=["']([^"']+)["']/i);return m?m[1]:""};
+function parseXml(xml,feed){
+  const doc=new DOMParser().parseFromString(xml,"text/xml");
+  if(doc.querySelector("parsererror"))throw new Error("bad xml");
+  const nodes=[...doc.getElementsByTagName("item"),...doc.getElementsByTagName("entry")];
+  if(!nodes.length)throw new Error("empty");
+  return nodes.slice(0,20).map(el=>{
+    let link=pick(el,"link");link=link?(link.getAttribute("href")||link.textContent).trim():"";
+    const content=pick(el,"content:encoded","content")?.textContent||"";
+    const summary=pick(el,"description","summary")?.textContent||"";
+    let img=pick(el,"media:content","media:thumbnail")?.getAttribute("url")||"";
+    const enc=pick(el,"enclosure");if(!img&&enc&&/image/.test(enc.getAttribute("type")||""))img=enc.getAttribute("url");
+    const d=new Date((pick(el,"pubDate","published","updated","dc:date")?.textContent||"").trim());
+    return mk(feed,{title:pick(el,"title")?.textContent,link,content,summary,
+      author:(pick(el,"dc:creator","author")?.textContent||"").replace(/\s+/g," ").trim(),
+      img:img||firstImg(content+summary),date:d});
+  });
+}
+function parseR2J(j,feed){
+  if(j.status!=="ok"||!j.items||!j.items.length)throw new Error("r2j");
+  return j.items.map(it=>mk(feed,{title:it.title,link:it.link,content:it.content||"",summary:it.description||"",author:it.author||"",
+    img:it.thumbnail||(it.enclosure&&/image/.test(it.enclosure.type||"")?it.enclosure.link:"")||firstImg((it.content||"")+(it.description||"")),
+    date:new Date((it.pubDate||"").replace(" ","T")+"Z")}));
+}
+function mk(feed,o){
+  const title=(o.title||"Untitled").replace(/\s+/g," ").trim();
+  return {id:o.link||title,title,link:o.link||"",src:feed.n,cat:feed.c,date:isNaN(o.date)?0:o.date.getTime(),
+          author:o.author||"",img:safeUrl(o.img),content:o.content||"",summary:o.summary||""};
+}
+function loadFeed(f){
+  const ctl=new AbortController(),st={done:false};
+  return Promise.any([
+    timedFetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(f.f),9000,ctl.signal).then(r=>r.json()).then(j=>parseR2J(j,f)),
+    timedFetch(f.f,7000,ctl.signal).then(r=>r.text()).then(x=>parseXml(x,f)),
+    later(2500,st,()=>relayText(f.f,10000).then(x=>parseXml(x,f)))
+  ]).finally(()=>{st.done=true;ctl.abort()});
+}
+let renderQueued=false;
+function queueRender(){if(renderQueued)return;renderQueued=true;requestAnimationFrame(()=>{renderQueued=false;if(state.view!=="sources")render()})}
+function merge(list){
+  const map=new Map(items.map(i=>[i.id,i]));
+  list.forEach(i=>{const old=map.get(i.id);map.set(i.id,old&&old.full?{...i,full:old.full}:i)});
+  items=[...map.values()].sort((a,b)=>b.date-a.date).slice(0,400);
+}
+function saveItems(){
+  // keep storage small: full content only for the newest 60, capped per article
+  const slim=items.map((i,k)=>({...i,full:undefined,content:k<60?i.content.slice(0,60000):"",summary:i.summary.slice(0,1500)}));
+  if(!ls.set("rd_items_v2",slim))ls.set("rd_items_v2",slim.map(i=>({...i,content:""})));
 }
 async function refresh(){
-  if(!navigator.onLine){setStatus("You’re offline. ",true);return}
-  setStatus(`Fetching ${feeds.length} sources…`);
-  let done=0;const fresh=[];feedErr={};
-  await Promise.all(feeds.map(async f=>{
-    try{fresh.push(...await loadFeed(f))}
-    catch(e){feedErr[f.f]=true}
-    done++;setStatus(`Fetching… ${done} of ${feeds.length}`);
-  }));
-  if(fresh.length){
-    const map=new Map(items.map(i=>[i.id,i]));fresh.forEach(i=>map.set(i.id,i));
-    items=[...map.values()].sort((a,b)=>b.date-a.date).slice(0,600);
-    ls.set("rd_items",items.map((i,k)=>k<150?i:{...i,content:"",summary:i.summary.slice(0,400)}));
-  }
+  if(state.loading)return;
+  if(!navigator.onLine){setStatus("You’re offline. Showing saved articles. ",true);return}
+  state.loading=true;feedErr={};
+  let done=0;const total=feeds.length;
+  setStatus("Updating…");progress(0.04);
+  await Promise.all(feeds.map(f=>loadFeed(f)
+    .then(list=>{merge(list);queueRender()})
+    .catch(()=>{feedErr[f.f]=true})
+    .finally(()=>{done++;progress(done/total)})));
+  state.loading=false;progress(0);saveItems();
   const bad=Object.keys(feedErr).length;
-  if(bad===feeds.length&&!items.length){
-    setStatus("Nothing could load. If you’re viewing this inside the Claude app’s file preview, it has no internet access: open the app from its web link in Safari or Chrome instead. ",true);
-  }else{
-    setStatus(`${items.length} articles. Updated ${new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}.${bad?` ${bad} source${bad>1?"s":""} unreachable.`:""} `,true);
-  }
-  render();
+  if(bad===total&&!items.length)setStatus("Nothing could load. Check your connection, or open this from its web link rather than a file preview. ",true);
+  else setStatus(`${items.length} articles. Updated ${new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}.${bad?` ${bad} source${bad>1?"s":""} didn’t respond.`:""} `,true);
+  if(state.view==="sources")renderSources();else render();
+  ls.set("rd_last",Date.now());
+  idlePrefetch();
 }
-function setStatus(t,withRefresh){
-  $("#status").innerHTML=esc(t)+(withRefresh?'<button id="rf">Refresh</button>':"");
-  if(withRefresh)$("#rf").onclick=refresh;
+function progress(p){const b=$(".bar");if(b)b.style.width=p?Math.round(p*100)+"%":"0"}
+function setStatus(t,btn){
+  $("#status").innerHTML=esc(t)+(btn?'<button id="rf">Refresh</button>':"");
+  if(btn)$("#rf").onclick=refresh;
 }
 
-/* ---------- rendering ---------- */
+/* ================= views ================= */
 const fmtDate=(ms,long)=>{if(!ms)return"";const d=new Date(ms);
-  return long?d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})
-             :d.toLocaleDateString("en-US",{month:"short",day:"numeric"})};
-const num=k=>"No.\u2009"+String(k+1).padStart(3,"0");
-function visibleItems(){
-  return items.filter(i=>state.cat==="all"||(state.cat==="unread"?!readSet.has(i.id):i.cat===state.cat));
-}
-const VIEWS=["index","contents","grid"];
-const VIEW_LABEL={index:"List",contents:"Contents",grid:"Grid"};
+  return long?d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}):d.toLocaleDateString("en-US",{month:"short",day:"numeric"})};
+const num=k=>"No. "+String(k+1).padStart(3,"0");
+const VIEWS=["index","contents","grid"],LABEL={index:"List",contents:"Contents",grid:"Grid"};
+const visible=()=>items.filter(i=>state.cat==="all"||(state.cat==="unread"?!readSet.has(i.id):i.cat===state.cat));
+
 function renderTop(){
   if(state.view==="sources"){
-    $("#top").innerHTML=`<span class="brand">Sources</span><span class="sp"></span><button data-view="${esc(state.last||"index")}">Done</button>`;
+    $("#top").innerHTML=`<span class="brand">Sources</span><span class="sp"></span><button class="themeBtn" aria-label="Toggle dark mode"></button><button data-view="${esc(state.last||"index")}">Done</button><span class="bar"></span>`;
     return;
   }
   const cats=["all","unread",...new Set(feeds.map(f=>f.c))];
+  if(!cats.includes(state.cat))state.cat="all";
   const next=VIEWS[(VIEWS.indexOf(state.view)+1)%VIEWS.length];
-  $("#top").innerHTML=`
-    <select id="catSel" aria-label="Filter">${cats.map(c=>`<option value="${esc(c)}"${c===state.cat?" selected":""}>${esc(c)} ▾</option>`).join("")}</select>
+  $("#top").innerHTML=`<select id="catSel" aria-label="Filter">${cats.map(c=>`<option value="${esc(c)}"${c===state.cat?" selected":""}>${esc(c)} ▾</option>`).join("")}</select>
     <span class="sp"></span>
-    <button data-view="${next}" title="Switch view">${VIEW_LABEL[state.view]||"List"} ↻</button>
-    <button data-view="sources" data-from="${esc(state.view)}">Sources</button>`;
-  $("#catSel").onchange=e=>{state.cat=e.target.value;render()};
+    <button data-view="${next}">${LABEL[state.view]}</button>
+    <button class="themeBtn" aria-label="Toggle dark mode"></button>
+    <button data-view="sources">Sources</button><span class="bar"></span>`;
+  $("#catSel").onchange=e=>{state.cat=e.target.value;render();scrollTo(0,0)};
 }
+const imgTag=i=>i.img?`<img src="${esc(i.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:"";
 function render(){
-  renderTop();
+  const keep=$("#top .bar")?.style.width;
+  renderTop();if(keep)progress(parseFloat(keep)/100);
   if(state.view==="sources")return renderSources();
-  const v=visibleItems(), el=$("#view");
-  if(!items.length){el.innerHTML='<div class="loading">Fetching…</div>';return}
+  const v=visible(),el=$("#view");
+  if(!items.length){el.innerHTML='<div class="loading">Loading articles…</div>';return}
   if(!v.length){el.innerHTML='<div class="loading">Nothing here.</div>';return}
-  const bg=i=>i.img?` style="background-image:url('${esc(i.img)}')"`:"";
+  const r=i=>readSet.has(i.id)?" read":"";
   if(state.view==="contents"){
-    el.innerHTML='<div class="toc">'+v.map(i=>`<div class="row ${readSet.has(i.id)?"read":""}" data-id="${esc(i.id)}"><div class="t">${esc(i.title)}</div><div class="im ${i.img?"":"none"}"${bg(i)}></div><div class="m">${esc(i.src)} – ${fmtDate(i.date)}</div></div>`).join("")+'</div>';
-    return;
+    el.innerHTML='<div class="toc">'+v.map(i=>`<div class="row${r(i)}" data-id="${esc(i.id)}"><div class="t">${esc(i.title)}</div><div class="im${i.img?"":" none"}">${imgTag(i)}</div><div class="m">${esc(i.src)} – ${fmtDate(i.date)}</div></div>`).join("")+'</div>';
+  }else if(state.view==="grid"){
+    el.innerHTML='<div class="grid">'+v.map((i,k)=>`<div class="cell${r(i)}" data-id="${esc(i.id)}"><div class="ph">${i.img?imgTag(i):`<span>(${k+1})</span>`}</div><div class="cap">${esc(i.title)}<span>${esc(i.src)}, ${fmtDate(i.date,true)}</span></div></div>`).join("")+'</div>';
+  }else{
+    el.innerHTML=v.map((i,k)=>`<a class="line${r(i)}" data-id="${esc(i.id)}"><span class="no">${num(k)}</span><span class="gap"></span>${esc(i.cat)}<span class="gap"></span><span class="t">${esc(i.src)}, “${esc(i.title)}”</span></a>`).join("");
   }
-  if(state.view==="grid"){
-    el.innerHTML='<div class="grid">'+v.map((i,k)=>`<div class="cell ${readSet.has(i.id)?"read":""}" data-id="${esc(i.id)}"><div class="ph"${bg(i)}>${i.img?"":"("+(k+1)+")"}</div><div class="cap">${esc(i.title)}<span>${fmtDate(i.date,true)}</span></div></div>`).join("")+'</div>';
-    return;
-  }
-  el.innerHTML=v.map((i,k)=>`<a class="line ${readSet.has(i.id)?"read":""}" data-id="${esc(i.id)}"><span class="no">${num(k)}</span><span class="gap"></span><span class="c">${esc(i.cat)}</span><span class="gap"></span><span class="t">${esc(i.src)}, “${esc(i.title)}”</span></a>`).join("")
-    ||'<div class="loading">Nothing here.</div>';
 }
 function renderSources(){
   $("#view").innerHTML=feeds.map((f,k)=>`
-    <div class="src-row"><span>${num(k)}<span class="gap"></span>${esc(f.c)}<span class="gap"></span>${esc(f.n)}, “${esc((f.s||f.f).replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""))}”${feedErr[f.f]?' <span class="bad">(unreachable)</span>':""}</span>
+    <div class="src-row"><span>${num(k)}<span class="gap"></span>${esc(f.c)}<span class="gap"></span>${esc(f.n)}${feedErr[f.f]?' <span class="read">(no response)</span>':""}</span>
       <span class="x">${f.s?`<a href="${esc(f.s)}" target="_blank" rel="noopener">site</a>`:""}<a href="${esc(f.f)}" target="_blank" rel="noopener">rss</a><button data-del="${k}">remove</button></span>
     </div>`).join("")+`
-    <form id="addForm">
-      <input id="aN" placeholder="Name">
-      <input id="aU" placeholder="Feed URL">
-      <input id="aC" placeholder="Tag" style="flex:0 1 90px">
-      <button>Add</button>
-    </form>
-    <div class="note">Most sites keep their feed at /feed or /rss. <button id="exp">Copy OPML</button> · <button id="rst">Reset</button></div>`;
+    <form id="addForm"><input id="aN" placeholder="Name"><input id="aU" placeholder="Feed URL" inputmode="url" autocapitalize="off"><input id="aC" placeholder="Tag" style="flex:0 1 90px"><button>Add</button></form>
+    <div class="note">Most sites keep their feed at /feed or /rss. <button id="exp">Copy OPML</button> · <button id="rst">Reset sources</button></div>`;
   $("#addForm").onsubmit=e=>{e.preventDefault();
     const n=$("#aN").value.trim(),u=$("#aU").value.trim(),c=($("#aC").value.trim()||"mine").toLowerCase();
     if(!n||!/^https?:\/\//.test(u))return;
-    feeds.push({n,c,s:"",f:u});ls.set("rd_feeds",feeds);renderSources();refresh();};
-  $("#rst").onclick=()=>{feeds=DEFAULT_FEEDS.slice();ls.set("rd_feeds",feeds);renderSources();refresh()};
+    feeds.push({n,c,s:"",f:u});ls.set("rd_feeds_v2",feeds);renderSources();refresh()};
+  $("#rst").onclick=()=>{feeds=DEFAULT_FEEDS.slice();ls.set("rd_feeds_v2",feeds);renderSources();refresh()};
   $("#exp").onclick=async e=>{
     const x=s=>s.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
-    const o=`<?xml version="1.0"?>\n<opml version="2.0"><head><title>Index</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon.png">
-<link rel="icon" href="icon.png"></head><body>\n`+feeds.map(f=>`<outline type="rss" text="${x(f.n)}" xmlUrl="${x(f.f)}"/>`).join("\n")+`\n</body></opml>`;
-    try{await navigator.clipboard.writeText(o);e.target.textContent="Copied"}catch(_){e.target.textContent="Copy blocked"}
-  };
+    const o='<?xml version="1.0"?>\n<opml version="2.0"><head><title>Index</title></head><body>\n'+feeds.map(f=>`<outline type="rss" text="${x(f.n)}" xmlUrl="${x(f.f)}"/>`).join("\n")+"\n</body></opml>";
+    try{await navigator.clipboard.writeText(o);e.target.textContent="Copied"}catch(_){e.target.textContent="Copy blocked"}};
 }
 
-/* ---------- reader ---------- */
-function clean(html,base){
-  const out=DOMPurify.sanitize(html,{FORBID_TAGS:["style","form","input","button"],FORBID_ATTR:["style","class","width","height"]});
-  const tmp=document.createElement("div");tmp.innerHTML=out;
-  tmp.querySelectorAll("a").forEach(a=>{try{a.href=new URL(a.getAttribute("href"),base).href}catch(e){}a.target="_blank";a.rel="noopener"});
-  tmp.querySelectorAll("img").forEach(im=>{const s=im.getAttribute("data-src")||im.getAttribute("src");try{im.src=new URL(s,base).href}catch(e){}im.removeAttribute("srcset");im.loading="lazy"});
-  tmp.querySelectorAll("img[src*='feeds.feedburner'],img[width='1']").forEach(x=>x.remove());
-  return tmp.innerHTML;
+/* ================= articles ================= */
+const artMem=new Map();          // id -> Promise<html>
+let artStore=ls.get("rd_art",{});// id -> html (last ~25 opened)
+const textLen=h=>{const d=document.createElement("div");d.innerHTML=h||"";return d.textContent.trim().length};
+function keepArticle(id,html){
+  artStore[id]=html;const keys=Object.keys(artStore);
+  while(keys.length>25)delete artStore[keys.shift()];
+  while(!ls.set("rd_art",artStore)&&Object.keys(artStore).length>1)delete artStore[Object.keys(artStore)[0]];
 }
-const textLen=h=>{const d=document.createElement("div");d.innerHTML=h;return d.textContent.trim().length};
-async function openArticle(id){
-  const i=items.find(x=>x.id===id);if(!i)return;
-  readSet.add(i.id);ls.set("rd_read",[...readSet].slice(-3000));
-  $("#reader").classList.add("open");$("#reader").scrollTop=0;
-  document.body.style.overflow="hidden";
-  
-  const head=`<h1>${esc(i.cat)}<span class="gap"></span>${esc(i.src)}, “${esc(i.title)}”</h1><div class="by">${i.author?esc(i.author)+", ":""}${i.date?fmtDate(i.date,true):""}</div>`;
-  const feedHtml=i.content||i.summary;
-  // Use the feed's full text when it's substantial; otherwise extract from the page
-  if(textLen(feedHtml)>1500){
-    $("#art").innerHTML=head+`<div class="body">${clean(feedHtml,i.link)}</div>`+endnote(i);return;
-  }
-  $("#art").innerHTML=head+`<div class="loading">Loading…</div>`;
-  const show=h=>{if(state.openId===id)$("#art").innerHTML=head+`<div class="body">${clean(h,i.link)}</div>`+endnote(i)};
-  // A. Jina Reader: returns the article as clean markdown, CORS-enabled
-  try{
-    const t=await (await timedFetch("https://r.jina.ai/"+i.link,20000)).text();
+function viaJina(url){
+  return timedFetch("https://r.jina.ai/"+url,18000).then(r=>r.text()).then(t=>{
     let md=t.includes("Markdown Content:")?t.split("Markdown Content:").slice(1).join("Markdown Content:"):t;
     md=md.trim();
-    if(md.length>600&&window.marked){return show(marked.parse(md))}
-  }catch(e){}
-  // B. relay + Readability
-  try{
-    const html=await getText(i.link,15000);
-    const doc=new DOMParser().parseFromString(html,"text/html");
-    const bs=doc.createElement("base");bs.href=i.link;doc.head.prepend(bs);
-    const r=new Readability(doc).parse();
-    if(r&&textLen(r.content)>200)return show(r.content);
-  }catch(e){}
-  if(state.openId!==id)return;
-  $("#art").innerHTML=head+(feedHtml?`<div class="body">${clean(feedHtml,i.link)}</div>`:"")+
-    `<div class="endnote">The full text couldn’t be loaded (it may be paywalled). <a href="${esc(safeUrl(i.link))}" target="_blank" rel="noopener">Open on ${esc(i.src)}</a></div>`;
+    if(md.length<500||/^\s*\{/.test(md))throw new Error("jina thin");
+    return libsReady.then(()=>marked.parse(md));
+  });
 }
-const endnote=i=>`<div class="endnote"><a href="${esc(safeUrl(i.link))}" target="_blank" rel="noopener">Original on ${esc(i.src)}</a></div>`;
+function viaReadability(url){
+  return relayText(url,14000).then(html=>libsReady.then(()=>{
+    const doc=new DOMParser().parseFromString(html,"text/html");
+    const b=doc.createElement("base");b.href=url;doc.head.prepend(b);
+    const r=new Readability(doc).parse();
+    if(!r||textLen(r.content)<400)throw new Error("thin");
+    return r.content;
+  }));
+}
+function getArticle(i){
+  if(artStore[i.id])return Promise.resolve(artStore[i.id]);
+  if(artMem.has(i.id))return artMem.get(i.id);
+  const feedHtml=i.content||i.summary;
+  let p;
+  if(textLen(feedHtml)>1500)p=Promise.resolve(feedHtml);       // feed already has the full text
+  else if(!i.link)p=Promise.reject(new Error("no link"));
+  else{const st={done:false};p=Promise.any([viaJina(i.link),later(3000,st,()=>viaReadability(i.link))]).finally(()=>st.done=true)}  // Jina first, relays as backup
+  p=p.then(h=>{keepArticle(i.id,h);return h});
+  p.catch(()=>artMem.delete(i.id));
+  artMem.set(i.id,p);return p;
+}
+function prefetch(id){const i=items.find(x=>x.id===id);if(i)getArticle(i).catch(()=>{})}
+function idlePrefetch(){
+  // quietly warm the newest few unread articles that need fetching
+  const todo=items.filter(i=>!readSet.has(i.id)&&textLen(i.content||i.summary)<=1500&&i.link&&!artStore[i.id]).slice(0,4);
+  todo.forEach((i,k)=>setTimeout(()=>prefetch(i.id),1500+k*2500));
+}
+function clean(html,base){
+  const out=DOMPurify.sanitize(html,{FORBID_TAGS:["style","form","input","button","script","noscript"],FORBID_ATTR:["style","class","width","height","id"]});
+  const tmp=document.createElement("div");tmp.innerHTML=out;
+  tmp.querySelectorAll("a").forEach(a=>{try{a.href=new URL(a.getAttribute("href"),base).href}catch(e){}a.target="_blank";a.rel="noopener"});
+  tmp.querySelectorAll("img").forEach(im=>{const s=im.getAttribute("data-src")||im.getAttribute("data-lazy-src")||im.getAttribute("src");
+    if(!s){im.remove();return}try{im.src=new URL(s,base).href}catch(e){}
+    im.removeAttribute("srcset");im.loading="lazy";im.decoding="async";im.referrerPolicy="no-referrer";im.setAttribute("onerror","this.remove()")});
+  tmp.querySelectorAll("img[src*='feedburner'],img[src*='pixel'],img[src$='.gif'][width='1']").forEach(x=>x.remove());
+  return tmp.innerHTML;
+}
+async function openArticle(id){
+  const i=items.find(x=>x.id===id);if(!i)return;
+  state.openId=id;
+  readSet.add(i.id);ls.set("rd_read",[...readSet].slice(-3000));
+  const R=$("#reader");R.classList.add("open");R.scrollTop=0;document.body.style.overflow="hidden";
+  const head=`<h1>${esc(i.cat)}<span class="gap"></span>${esc(i.src)}, “${esc(i.title)}”</h1><div class="by">${i.author?esc(i.author)+", ":""}${fmtDate(i.date,true)}</div>`;
+  const end=`<div class="endnote"><a href="${esc(safeUrl(i.link))}" target="_blank" rel="noopener">Original on ${esc(i.src)}</a></div>`;
+  await libsReady;
+  const cached=artStore[i.id];
+  if(cached){$("#art").innerHTML=head+`<div class="body">${clean(cached,i.link)}</div>`+end;return}
+  // show the feed's excerpt straight away while the full text arrives
+  const teaser=i.summary||i.content;
+  $("#art").innerHTML=head+(teaser?`<div class="body">${clean(teaser,i.link)}</div>`:"")+`<div class="loading" id="artLoad">Loading full text…</div>`;
+  try{
+    const html=await getArticle(i);
+    if(state.openId!==id)return;
+    $("#art").innerHTML=head+`<div class="body">${clean(html,i.link)}</div>`+end;
+  }catch(e){
+    if(state.openId!==id)return;
+    const l=$("#artLoad");if(l)l.outerHTML=`<div class="endnote">The full text couldn’t be loaded (it may be paywalled). <a href="${esc(safeUrl(i.link))}" target="_blank" rel="noopener">Open on ${esc(i.src)}</a></div>`;
+  }
+}
 function closeReader(){$("#reader").classList.remove("open");document.body.style.overflow="";state.openId=null;render()}
-function applyFs(){$("#reader").classList.remove("fs-s","fs-l");if(fsLevel===0)$("#reader").classList.add("fs-s");if(fsLevel===2)$("#reader").classList.add("fs-l")}
+function applyFs(){const R=$("#reader");R.classList.remove("fs-s","fs-l");if(fsLevel===0)R.classList.add("fs-s");if(fsLevel===2)R.classList.add("fs-l")}
 
-/* ---------- events ---------- */
+/* ================= events ================= */
 document.addEventListener("click",e=>{
-  const v=e.target.closest("[data-view]");if(v){if(v.dataset.view==="sources")state.last=state.view;state.view=v.dataset.view;ls.set("rd_view",state.view);render();window.scrollTo(0,0);return}
-  const c=e.target.closest("[data-cat]");if(c){state.cat=c.dataset.cat;render();return}
-  const d=e.target.closest("[data-del]");if(d){feeds.splice(+d.dataset.del,1);ls.set("rd_feeds",feeds);renderSources();return}
-  const r=e.target.closest("[data-id]");if(r&&!$("#reader").contains(r)){state.openId=r.dataset.id;openArticle(r.dataset.id)}
+  if(e.target.closest(".themeBtn")){toggleTheme();return}
+  const v=e.target.closest("[data-view]");
+  if(v){if(v.dataset.view==="sources")state.last=state.view;else ls.set("rd_view",v.dataset.view);
+        state.view=v.dataset.view;render();scrollTo(0,0);return}
+  const d=e.target.closest("[data-del]");if(d){feeds.splice(+d.dataset.del,1);ls.set("rd_feeds_v2",feeds);renderSources();return}
+  const r=e.target.closest("[data-id]");if(r&&!$("#reader").contains(r))openArticle(r.dataset.id);
 });
+// start fetching an article the moment a finger or cursor lands on it
+["touchstart","mouseover"].forEach(ev=>document.addEventListener(ev,e=>{
+  const r=e.target.closest&&e.target.closest("[data-id]");if(r)prefetch(r.dataset.id)},{passive:true}));
 $("#back").onclick=closeReader;
 $("#fs").onclick=()=>{fsLevel=(fsLevel+1)%3;ls.set("rd_fs",fsLevel);applyFs()};
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#reader").classList.contains("open"))closeReader()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#reader").classList.contains("open"))closeReader()});
+addEventListener("popstate",()=>{if($("#reader").classList.contains("open"))closeReader()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-ls.get("rd_last",0)>15*60e3)refresh()});
 
-applyFs();render();refresh();
+/* ================= start ================= */
+applyTheme();applyFs();
+if(items.length)setStatus(`${items.length} saved articles. Updating…`);
+render();
+refresh();
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>

@@ -15,8 +15,7 @@ A personal RSS reader. Art, tech, mind, mysticism, power.
 | 007 | neuro | Quanta | https://www.quantamagazine.org | https://www.quantamagazine.org/feed/ |
 | 008 | tech | Noema | https://www.noemamag.com | https://www.noemamag.com/feed/ |
 | 009 | tech | Kottke | https://kottke.org | https://feeds.kottke.org/main |
-| 010 | art | Hyperallergic | https://hyperallergic.com | https://hyperallergic.com/feed/ |
-| 011 | art | Rhizome | https://rhizome.org | https://rhizome.org/feed/ |
+| 010 | art | Colossal | https://www.thisiscolossal.com | https://www.thisiscolossal.com/feed/ |
 | 012 | art | Dezeen | https://www.dezeen.com | https://www.dezeen.com/feed/ |
 | 013 | art | Public Domain Review | https://publicdomainreview.org | https://publicdomainreview.org/rss.xml |
 | 014 | power | Atlas Obscura | https://www.atlasobscura.com | https://www.atlasobscura.com/feeds/latest |

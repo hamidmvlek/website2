@@ -1,0 +1,65 @@
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    background: #fff;
+    color: #111;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 17px;
+    line-height: 1.33;
+}
+
+/* photo version: the same blurred portrait as the home page */
+body.photo {
+    background: #f2f2f2 url("../bg-4875.jpg") center / cover no-repeat fixed;
+    background-image: image-set(url("../bg-4875.webp") type("image/webp"), url("../bg-4875.jpg") type("image/jpeg"));
+}
+
+main {
+    max-width: 620px;
+    padding: calc(env(safe-area-inset-top) + 24px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 48px) calc(env(safe-area-inset-left) + 16px);
+}
+
+p {
+    margin: 0 0 1.4em;
+}
+
+a {
+    color: #1f1fe6;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* two columns, like the reference: label on the left, detail on the right */
+dl {
+    display: grid;
+    grid-template-columns: 9.5em 1fr;
+    gap: 0.55em 1em;
+    margin: 0 0 1.6em;
+}
+
+dt,
+dd {
+    margin: 0;
+}
+
+dt {
+    color: #666;
+}
+
+@media (min-width: 700px) {
+    body {
+        font-size: 15px;
+    }
+
+    main {
+        padding: 32px 40px 64px;
+    }
+}

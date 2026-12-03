@@ -1,6 +1,6 @@
 const links = [
   { text: "red pen", url: "red-pen/" },
-  { text: "link", url: "#" },
+  { text: "index", url: "index/" },
   { text: "link", url: "#" },
   { text: "link", url: "#" },
   { text: "link", url: "#" },
